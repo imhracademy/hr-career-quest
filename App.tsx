@@ -206,6 +206,8 @@ const ASSETS_MANIFEST: Record<string, string> = {
   plant_office: 'assets/images/plant_office.png',
   marker_exclamation: 'assets/images/marker_exclamation.png',
   badge_trophy_chro: 'assets/images/badge_trophy_chro.png',
+  imhr_logo: 'assets/images/imhr-logo.png',
+  imhr_banner: 'assets/images/imhr-banner.jpg',
 };
 
 interface CustomWindow extends Window {
@@ -7747,6 +7749,56 @@ export default function App() {
       ctx.fillRect(0, 0, layout.worldWidth, layout.worldHeight);
     }
 
+    // 1b. Official IMHR Academy Wall Branding in Reception & Lobby
+    if (layout.id === 'reception') {
+      ctx.save();
+      const signW = 420;
+      const signH = 74;
+      const signX = Math.round((layout.worldWidth - signW) / 2);
+      const signY = 26;
+
+      // Subtle drop shadow + Navy corporate frame
+      ctx.shadowColor = 'rgba(9, 25, 32, 0.45)';
+      ctx.shadowBlur = 14;
+      ctx.shadowOffsetY = 4;
+      drawRoundedRect(ctx, signX, signY, signW, signH, 12);
+      ctx.fillStyle = '#14365d';
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.shadowOffsetY = 0;
+      ctx.lineWidth = 2.5;
+      ctx.strokeStyle = '#fcd34d';
+      ctx.stroke();
+
+      // Official IMHR Banner or Logo inside the Reception wall sign
+      const bannerImg = assets['imhr_banner'];
+      const logoImg = assets['imhr_logo'];
+      if (bannerImg && bannerImg.complete && bannerImg.naturalWidth > 0) {
+        ctx.save();
+        drawRoundedRect(ctx, signX + 4, signY + 4, signW - 8, signH - 8, 9);
+        ctx.clip();
+        ctx.drawImage(bannerImg, signX + 4, signY + 4, signW - 8, signH - 8);
+        ctx.restore();
+      } else {
+        if (logoImg && logoImg.complete && logoImg.naturalWidth > 0) {
+          ctx.drawImage(logoImg, signX + 12, signY + 10, 54, 54);
+        }
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `900 22px ${THEME.displayFont}`;
+        ctx.textAlign = 'left';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('IMHR ACADEMY', signX + 78, signY + 28);
+        ctx.fillStyle = '#5eead4';
+        ctx.font = `700 12px ${THEME.displayFont}`;
+        ctx.fillText(
+          'Innovative Minds HR Academy • www.imhracademy.com',
+          signX + 78,
+          signY + 51,
+        );
+      }
+      ctx.restore();
+    }
+
     // 2. Crisp Walkable Aisle Guides & Architectural Glass-Walled Cabins (Department Floors)
     if (layout.scrollable) {
       ctx.save();
@@ -10516,7 +10568,7 @@ export default function App() {
           backdropClassName="bg-[#091920]/85 backdrop-blur-sm">
           <div className="w-[95vw] sm:w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain flex flex-col items-center bg-[#fdfaf2] text-[#12222c] border-2 border-[#d4c4a1] rounded-2xl p-4 sm:p-5 [@media(max-height:450px)]:p-3 gap-3 [@media(max-height:450px)]:gap-1.5 shadow-2xl">
             <div className="w-full flex items-center justify-between gap-2">
-              <ImhrLogo size="sm" showText={true} />
+              <ImhrLogo size="md" showText={true} variant="light" />
               <div className="flex flex-col items-end gap-0.5">
                 <span
                   className="px-2 py-0.5 rounded-full bg-[#102a36] text-amber-300 text-[10px] font-bold tracking-wider uppercase"
@@ -10795,10 +10847,10 @@ export default function App() {
           zIndex={45}
           backdropClassName="bg-black/80 backdrop-blur-sm">
           <div className="w-[95vw] sm:w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain flex flex-col items-center bg-[#102a36] text-white border-2 border-teal-500/60 rounded-2xl p-4 sm:p-5 [@media(max-height:450px)]:p-3 gap-3 [@media(max-height:450px)]:gap-1.5 shadow-2xl">
-            <div className="w-full flex items-center justify-between gap-2">
-              <ImhrLogo size="sm" showText={false} />
-              <span className="text-[10px] font-black uppercase tracking-widest text-teal-300">
-                IMHR ACADEMY
+            <div className="w-full flex items-center justify-between gap-2 border-b border-teal-500/30 pb-2">
+              <ImhrLogo size="md" showText={true} variant="dark" />
+              <span className="px-2 py-0.5 rounded-full bg-[#14365d] border border-amber-300/60 text-amber-300 text-[10px] font-black uppercase tracking-wider">
+                Pause Menu
               </span>
             </div>
             <h2
@@ -11240,7 +11292,7 @@ export default function App() {
           backdropClassName="bg-[#06241f]/90 backdrop-blur-sm">
           <div className="w-[95vw] sm:w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain flex flex-col items-center text-center bg-[#fdfaf2] text-[#12222c] border-4 border-amber-400 rounded-2xl p-4 sm:p-5 [@media(max-height:450px)]:p-3 gap-2.5 [@media(max-height:450px)]:gap-1.5 shadow-2xl">
             <div className="w-full flex items-center justify-between gap-2 border-b border-[#e5dac2] pb-1.5">
-              <ImhrLogo size="sm" showText={true} />
+              <ImhrLogo size="sm" showText={true} variant="light" />
               <span className="px-2 py-0.5 rounded-full bg-[#14365d] text-[#fcd34d] text-[10px] font-black uppercase tracking-wider">
                 CHRO Certificate
               </span>
@@ -11263,7 +11315,7 @@ export default function App() {
             </h1>
             <p className="text-xs sm:text-sm text-[#4c6270] font-medium">
               From Open Cubicle Intern to the Luxury CHRO Suite — your hires and
-              replacements now power the entire company!
+              replacements now power IMHR Academy!
             </p>
 
             {/* Final Annual CTC Executive Compensation Highlight */}

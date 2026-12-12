@@ -169,12 +169,12 @@ export const ROOM_META: Record<RoomId, RoomMeta> = {
   },
   reception: {
     id: 'reception',
-    name: 'Reception & Lobby',
+    name: 'IMHR Academy — Reception & Lobby',
     shortName: 'Reception',
-    floorLabel: 'Main Floor — Center',
+    floorLabel: 'IMHR Academy • Main Floor',
     accent: '#38bdf8',
     description:
-      'Main entrance lobby, waiting lounge, shortlisted candidates & New Joiners.',
+      'IMHR Academy main entrance lobby, waiting lounge, shortlisted candidates & New Joiners.',
     dressCode: 'Guest & Front-Desk Attire',
     connections: ['hr', 'it', 'finance', 'sales', 'boardroom'],
   },
@@ -650,7 +650,7 @@ export function getRoomLayout(roomId: RoomId, level: number): RoomLayout {
     return {
       id: 'reception',
       bgKey: 'dept_bg_reception',
-      tierName: 'Reception & Lobby',
+      tierName: 'IMHR Academy — Reception & Lobby',
       worldWidth: 1376,
       worldHeight: 768,
       scrollable: false,

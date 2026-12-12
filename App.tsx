@@ -14,6 +14,8 @@ import {
   Shield,
   Sparkles,
   Star,
+  Trophy,
+  User,
   Volume2,
   VolumeX,
   X,
@@ -41,6 +43,15 @@ import {
 import AppraisalLetterModal from './AppraisalLetterModal';
 import BuildingMapModal, {DeptHeadcountInfo} from './BuildingMapModal';
 import ImhrLogo from './ImhrLogo';
+import LeaderboardModal from './LeaderboardModal';
+import {
+  fetchLeaderboard,
+  LeaderboardResponse,
+  loadPlayerProfile,
+  PlayerGender,
+  savePlayerProfile,
+  submitLeaderboardScore,
+} from './utils/leaderboardService';
 import {
   AllocatedCharacter,
   CharacterId,
@@ -150,6 +161,14 @@ const ASSETS_MANIFEST: Record<string, string> = {
   player_hr_manager_walk: 'assets/images/player_hr_manager_walk.png',
   player_hr_exec_idle: 'assets/images/player_hr_exec_idle.png',
   player_hr_exec_walk: 'assets/images/player_hr_exec_walk.png',
+  player_female_junior_idle: 'assets/images/player_female_junior_idle.png',
+  player_female_junior_walk: 'assets/images/player_female_junior_walk.png',
+  player_female_mid_idle: 'assets/images/player_female_mid_idle.png',
+  player_female_mid_walk: 'assets/images/player_female_mid_walk.png',
+  player_female_manager_idle: 'assets/images/player_female_manager_idle.png',
+  player_female_manager_walk: 'assets/images/player_female_manager_walk.png',
+  player_female_exec_idle: 'assets/images/player_female_exec_idle.png',
+  player_female_exec_walk: 'assets/images/player_female_exec_walk.png',
 
   // 7 Corporate Building Room Backgrounds
   dept_bg_reception: 'assets/images/dept_bg_reception.png',
@@ -1505,6 +1524,40 @@ export default function App() {
     activeIncidentModal !== null ||
     lifeLostModal !== null;
 
+  // --- PLAYER ONBOARDING (NAME + GENDER) & GLOBAL LEADERBOARD ---
+  const initialPlayerProfile = useMemo(() => loadPlayerProfile(), []);
+  const [playerName, setPlayerName] = useState<string>(
+    initialPlayerProfile.name,
+  );
+  const [playerGender, setPlayerGender] = useState<PlayerGender>(
+    initialPlayerProfile.gender,
+  );
+  const playerGenderRef = useRef<PlayerGender>(initialPlayerProfile.gender);
+  playerGenderRef.current = playerGender;
+  const [profileError, setProfileError] = useState<string | null>(null);
+  const playerNameInputRef = useRef<HTMLInputElement | null>(null);
+  const [isLeaderboardOpen, setIsLeaderboardOpen] = useState(false);
+  const [leaderboardLoading, setLeaderboardLoading] = useState(false);
+  const [leaderboardData, setLeaderboardData] =
+    useState<LeaderboardResponse | null>(null);
+  const lastSubmittedRunKeyRef = useRef<string | null>(null);
+
+  const openLeaderboardModal = useCallback(async () => {
+    gameAudio.playCrispClick();
+    setIsLeaderboardOpen(true);
+    setLeaderboardLoading(true);
+    const data = await fetchLeaderboard(initialPlayerProfile.playerId);
+    setLeaderboardData(data);
+    setLeaderboardLoading(false);
+  }, [initialPlayerProfile.playerId]);
+
+  const refreshLeaderboardModal = useCallback(async () => {
+    setLeaderboardLoading(true);
+    const data = await fetchLeaderboard(initialPlayerProfile.playerId);
+    setLeaderboardData(data);
+    setLeaderboardLoading(false);
+  }, [initialPlayerProfile.playerId]);
+
   // --- SPRITE RENDERERS ---
   const playerSpriteRef = useRef<SpriteRenderer | null>(null);
   const npcSpriteRef = useRef<SpriteRenderer | null>(null);
@@ -1531,6 +1584,14 @@ export default function App() {
       manager_walk: mk('player_hr_manager_walk', walkFps),
       exec_idle: mk('player_hr_exec_idle', idleFps),
       exec_walk: mk('player_hr_exec_walk', walkFps),
+      female_junior_idle: mk('player_female_junior_idle', idleFps),
+      female_junior_walk: mk('player_female_junior_walk', walkFps),
+      female_mid_idle: mk('player_female_mid_idle', idleFps),
+      female_mid_walk: mk('player_female_mid_walk', walkFps),
+      female_manager_idle: mk('player_female_manager_idle', idleFps),
+      female_manager_walk: mk('player_female_manager_walk', walkFps),
+      female_exec_idle: mk('player_female_exec_idle', idleFps),
+      female_exec_walk: mk('player_female_exec_walk', walkFps),
     });
   }
   if (!npcSpriteRef.current) {
@@ -2682,8 +2743,49 @@ export default function App() {
     } else if (gameState.status === 'GAME_OVER') {
       gameAudio.playDefeatMotif();
       shakeTimerRef.current = 0.65;
+    } else if (gameState.status === 'PLAYING') {
+      lastSubmittedRunKeyRef.current = null;
     }
   }, [gameState.status, spawnConfetti]);
+
+  // Auto-submit score & open Global Leaderboard when a run ends (VICTORY or GAME_OVER)
+  useEffect(() => {
+    if (gameState.status !== 'VICTORY' && gameState.status !== 'GAME_OVER') {
+      return;
+    }
+    const runKey = `${gameState.status}_${gameState.level}_${gameState.score}_${difficulty}`;
+    if (lastSubmittedRunKeyRef.current === runKey) return;
+    lastSubmittedRunKeyRef.current = runKey;
+
+    const cleanName =
+      playerName.trim().replace(/\s+/g, ' ').slice(0, 30) || 'HR Leader';
+    let cancelled = false;
+    setLeaderboardLoading(true);
+    submitLeaderboardScore({
+      playerId: initialPlayerProfile.playerId,
+      name: cleanName,
+      gender: playerGender,
+      score: gameState.score,
+      peakLevel: gameState.level,
+      mode: difficulty,
+    }).then((res) => {
+      if (cancelled) return;
+      setLeaderboardData(res);
+      setLeaderboardLoading(false);
+      setIsLeaderboardOpen(true);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [
+    gameState.status,
+    gameState.level,
+    gameState.score,
+    difficulty,
+    playerName,
+    playerGender,
+    initialPlayerProfile.playerId,
+  ]);
 
   useEffect(() => {
     const canHandleBackKey = gameState.status !== 'START';
@@ -2850,13 +2952,23 @@ export default function App() {
   );
 
   const initGame = useCallback(() => {
+    const cleanName = playerName.trim().replace(/\s+/g, ' ');
+    if (cleanName.length < 2 || cleanName.length > 30) {
+      gameAudio.playErrorBuzz();
+      setProfileError('Please enter your full name (2–30 characters) to start.');
+      playerNameInputRef.current?.focus();
+      return;
+    }
+    setProfileError(null);
+    setPlayerName(cleanName);
+    savePlayerProfile(cleanName, playerGender);
     gameAudio.playConfirmSelect();
     if (persistenceEnabled && !runWonRef.current) {
       startRun(gameStateRef.current.level, levelStartScoreRef.current, false);
     } else {
       startRun(1, 0, false);
     }
-  }, [startRun, persistenceEnabled]);
+  }, [startRun, persistenceEnabled, playerName, playerGender]);
 
   const resetGame = useCallback(() => {
     gameAudio.playConfirmSelect();
@@ -7334,10 +7446,11 @@ export default function App() {
       }
     }
 
-    // Player Wardrobe Animation Sync
+    // Player Wardrobe Animation Sync (Male / Female 4-Tier Wardrobe)
     const actualSpeed = Math.hypot(p.vx, p.vy);
     const tier = getPlayerWardrobeTier(levelNum);
-    const desiredAction = `${tier}_${actualSpeed > 22 ? 'walk' : 'idle'}`;
+    const genderPrefix = playerGenderRef.current === 'female' ? 'female_' : '';
+    const desiredAction = `${genderPrefix}${tier}_${actualSpeed > 22 ? 'walk' : 'idle'}`;
     if (p.anim.currentAction !== desiredAction) {
       p.anim = {currentAction: desiredAction, currentFrame: 0, timer: 0};
     }
@@ -9055,6 +9168,12 @@ export default function App() {
         <div className="flex flex-wrap items-center justify-between gap-1 min-[900px]:gap-1.5 min-w-0 flex-1">
           {/* Rank + Hard Mode / Lives / Master Timer + Live CTC + Staff */}
           <div className="flex flex-wrap items-center gap-1 min-w-0">
+            {playerName.trim() && (
+              <div className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-[#14365d] border border-amber-300/50 text-[10px] min-[900px]:text-xs font-bold whitespace-nowrap text-amber-200 max-w-[130px]">
+                <User className="w-3 h-3 text-[#5eead4] shrink-0" />
+                <span className="truncate">{playerName.trim()}</span>
+              </div>
+            )}
             <div
               className="flex items-center gap-1 px-1.5 py-0.5 rounded-md bg-teal-900/85 border border-teal-500/45 text-[10px] min-[900px]:text-xs font-bold whitespace-nowrap text-amber-300"
               style={{fontFamily: THEME.displayFont}}>
@@ -10593,6 +10712,76 @@ export default function App() {
               </p>
             </div>
 
+            {/* Player Onboarding: Full Name + Gender */}
+            <div className="w-full rounded-xl bg-white border-2 border-[#d9ceb6] p-2.5 flex flex-col gap-2 shadow-sm">
+              <div className="flex items-center justify-between gap-2">
+                <label
+                  htmlFor="imhr-player-name"
+                  className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#14365d] flex items-center gap-1">
+                  <User className="w-3.5 h-3.5 text-[#14967f]" />
+                  <span>Your Full Name *</span>
+                </label>
+                <span className="text-[10px] font-semibold text-[#4c6270]">
+                  2–30 chars
+                </span>
+              </div>
+              <input
+                ref={playerNameInputRef}
+                id="imhr-player-name"
+                type="text"
+                maxLength={30}
+                value={playerName}
+                onChange={(e) => {
+                  setPlayerName(e.target.value);
+                  if (profileError) setProfileError(null);
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') initGame();
+                }}
+                placeholder="Enter your full name (e.g. Aarav Sharma)"
+                className="w-full px-3 py-2 rounded-lg bg-[#f8fafc] text-[#102a36] placeholder-[#64748b] border border-[#94a3b8] focus:border-[#14967f] focus:outline-none text-xs sm:text-sm font-bold"
+              />
+              {profileError && (
+                <div className="text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-300 rounded-md px-2 py-1">
+                  {profileError}
+                </div>
+              )}
+
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#14365d]">
+                  Avatar Gender
+                </span>
+                <div className="grid grid-cols-2 gap-1.5 flex-1 max-w-[220px]">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      gameAudio.playCrispClick();
+                      setPlayerGender('male');
+                    }}
+                    className={`py-1.5 px-2.5 rounded-lg border-2 text-xs font-extrabold transition-all ${
+                      playerGender === 'male'
+                        ? 'bg-[#14365d] border-[#fcd34d] text-white shadow-sm'
+                        : 'bg-white border-[#cbd5e1] text-[#102a36] hover:border-[#14365d]'
+                    }`}>
+                    ♂ Male
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      gameAudio.playCrispClick();
+                      setPlayerGender('female');
+                    }}
+                    className={`py-1.5 px-2.5 rounded-lg border-2 text-xs font-extrabold transition-all ${
+                      playerGender === 'female'
+                        ? 'bg-[#14365d] border-[#fcd34d] text-white shadow-sm'
+                        : 'bg-white border-[#cbd5e1] text-[#102a36] hover:border-[#14365d]'
+                    }`}>
+                    ♀ Female
+                  </button>
+                </div>
+              </div>
+            </div>
+
             <div className="w-full grid grid-cols-1 [@media(max-height:450px)]:grid-cols-2 gap-2">
               <button
                 ref={startBtnRef}
@@ -10603,16 +10792,25 @@ export default function App() {
                 <Play className="w-5 h-5 fill-current" />
                 <span>START HR CAREER</span>
               </button>
-              <button
-                type="button"
-                onClick={() => {
-                  gameAudio.playCrispClick();
-                  setIsHowToPlayOpen(true);
-                }}
-                className="w-full min-h-[48px] px-4 py-2 rounded-xl bg-[#102a36] hover:bg-[#193d4e] text-amber-300 font-bold text-sm shadow transition-colors flex items-center justify-center gap-2">
-                <HelpCircle className="w-4 h-4" />
-                <span>How to Play</span>
-              </button>
+              <div className="w-full grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    gameAudio.playCrispClick();
+                    setIsHowToPlayOpen(true);
+                  }}
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#102a36] hover:bg-[#193d4e] text-amber-300 font-bold text-xs sm:text-sm shadow transition-colors flex items-center justify-center gap-1.5">
+                  <HelpCircle className="w-4 h-4 shrink-0" />
+                  <span>How to Play</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={openLeaderboardModal}
+                  className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#14365d] hover:bg-[#1c4b80] text-[#fcd34d] font-extrabold text-xs sm:text-sm shadow transition-colors flex items-center justify-center gap-1.5 border border-[#fcd34d]/50">
+                  <Trophy className="w-4 h-4 shrink-0" />
+                  <span>Leaderboard</span>
+                </button>
+              </div>
             </div>
 
             {/* Difficulty Mode Selector + Career Pace Mode (Compact for 800x360!) */}
@@ -10772,6 +10970,7 @@ export default function App() {
         !isGameMenuOpen && (
           <AppraisalLetterModal
             appraisal={pendingAppraisal}
+            playerName={playerName.trim()}
             onAccept={handleAcceptAppraisalLetter}
           />
         )}
@@ -10983,6 +11182,14 @@ export default function App() {
                 className="min-h-[48px] px-3 py-2 rounded-xl bg-teal-800 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-1.5 border border-teal-500/40">
                 <HelpCircle className="w-4 h-4 shrink-0" />
                 <span>How to Play</span>
+              </button>
+
+              <button
+                type="button"
+                onClick={openLeaderboardModal}
+                className="min-h-[48px] px-3 py-2 rounded-xl bg-[#14365d] hover:bg-[#1c4b80] text-[#fcd34d] font-extrabold text-xs sm:text-sm flex items-center justify-center gap-1.5 border border-[#fcd34d]/50">
+                <Trophy className="w-4 h-4 shrink-0" />
+                <span>Leaderboard</span>
               </button>
 
               <button
@@ -11225,6 +11432,13 @@ export default function App() {
                   <Home className="w-4 h-4" />
                   <span>Main Menu</span>
                 </button>
+                <button
+                  type="button"
+                  onClick={openLeaderboardModal}
+                  className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-[#14365d] hover:bg-[#1c4b80] text-[#fcd34d] font-extrabold text-sm shadow flex items-center justify-center gap-2 border border-[#fcd34d]/50">
+                  <Trophy className="w-4 h-4" />
+                  <span>View Leaderboard</span>
+                </button>
               </div>
             </div>
           </MenuOverlay>
@@ -11277,6 +11491,13 @@ export default function App() {
                 <Home className="w-4 h-4" />
                 <span>New Career (Lv.1)</span>
               </button>
+              <button
+                type="button"
+                onClick={openLeaderboardModal}
+                className="w-full min-h-[44px] px-4 py-2 rounded-xl bg-[#14365d] hover:bg-[#1c4b80] text-[#fcd34d] font-extrabold text-sm shadow flex items-center justify-center gap-2 border border-[#fcd34d]/50">
+                <Trophy className="w-4 h-4" />
+                <span>View Leaderboard</span>
+              </button>
             </div>
           </div>
         </MenuOverlay>
@@ -11313,6 +11534,11 @@ export default function App() {
               style={{fontFamily: THEME.displayFont}}>
               CHIEF HUMAN RESOURCES OFFICER
             </h1>
+            {playerName.trim() && (
+              <div className="px-3 py-1 rounded-lg bg-[#14365d] text-[#fcd34d] text-xs sm:text-sm font-black tracking-wide shadow-sm">
+                Awarded to: {playerName.trim()}
+              </div>
+            )}
             <p className="text-xs sm:text-sm text-[#4c6270] font-medium">
               From Open Cubicle Intern to the Luxury CHRO Suite — your hires and
               replacements now power IMHR Academy!
@@ -11438,15 +11664,24 @@ export default function App() {
               </div>
             </div>
 
-            <button
-              type="button"
-              autoFocus
-              data-testid="start-button"
-              onClick={resetGame}
-              className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#14967f] hover:bg-[#0f7d6a] text-white font-extrabold text-base shadow-lg flex items-center justify-center gap-2">
-              <RotateCw className="w-5 h-5" />
-              <span>PLAY AGAIN</span>
-            </button>
+            <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <button
+                type="button"
+                autoFocus
+                data-testid="start-button"
+                onClick={resetGame}
+                className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#14967f] hover:bg-[#0f7d6a] text-white font-extrabold text-base shadow-lg flex items-center justify-center gap-2">
+                <RotateCw className="w-5 h-5" />
+                <span>PLAY AGAIN</span>
+              </button>
+              <button
+                type="button"
+                onClick={openLeaderboardModal}
+                className="w-full min-h-[48px] px-4 py-2.5 rounded-xl bg-[#14365d] hover:bg-[#1c4b80] text-[#fcd34d] font-extrabold text-sm shadow-lg flex items-center justify-center gap-2 border border-[#fcd34d]/50">
+                <Trophy className="w-4 h-4" />
+                <span>LEADERBOARD</span>
+              </button>
+            </div>
 
             <div className="w-full pt-1 border-t border-[#e5dac2] flex items-center justify-between text-[11px] font-bold text-[#4c6270]">
               <span>IMHR Academy Certified Mastery</span>
@@ -11461,6 +11696,18 @@ export default function App() {
           </div>
         </MenuOverlay>
       )}
+
+      {/* =================================================================== */}
+      {/* IMHR ACADEMY GLOBAL LEADERBOARD MODAL (TOP 10 + EXACT USER RANK!)   */}
+      {/* =================================================================== */}
+      <LeaderboardModal
+        isOpen={isLeaderboardOpen}
+        loading={leaderboardLoading}
+        data={leaderboardData}
+        currentPlayerId={initialPlayerProfile.playerId}
+        onRefresh={refreshLeaderboardModal}
+        onClose={() => setIsLeaderboardOpen(false)}
+      />
     </div>
   );
 }

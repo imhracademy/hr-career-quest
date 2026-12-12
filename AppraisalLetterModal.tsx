@@ -9,11 +9,13 @@ import {gameAudio, MenuOverlay} from './utils/helper';
 
 export interface AppraisalLetterModalProps {
   appraisal: AppraisalPackage;
+  playerName?: string;
   onAccept: () => void;
 }
 
 export default function AppraisalLetterModal({
   appraisal,
+  playerName,
   onAccept,
 }: AppraisalLetterModalProps) {
   const [stampLanded, setStampLanded] = useState(false);
@@ -74,6 +76,11 @@ export default function AppraisalLetterModal({
                   OFFICIAL PROMOTION &amp; APPRAISAL LETTER
                 </h2>
                 <p className="text-[11px] text-[#4c6270] font-semibold mt-0.5 [@media(max-height:450px)]:hidden">
+                  {playerName ? (
+                    <span className="font-extrabold text-[#14365d]">
+                      Issued to: {playerName} •{' '}
+                    </span>
+                  ) : null}
                   {appraisal.isFinalChroBonus
                     ? 'Board-Approved CHRO Executive Compensation & Final Seal'
                     : `Handover verified • ${appraisal.replacementName || 'Your Successor'} seated at your desk`}

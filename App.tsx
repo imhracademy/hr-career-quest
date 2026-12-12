@@ -7752,10 +7752,10 @@ export default function App() {
     // 1b. Official IMHR Academy Wall Branding in Reception & Lobby
     if (layout.id === 'reception') {
       ctx.save();
-      const signW = 420;
-      const signH = 74;
+      const signW = 400;
+      const signH = 68;
       const signX = Math.round((layout.worldWidth - signW) / 2);
-      const signY = 26;
+      const signY = 128;
 
       // Subtle drop shadow + Navy corporate frame
       ctx.shadowColor = 'rgba(9, 25, 32, 0.45)';
@@ -10378,17 +10378,6 @@ export default function App() {
             </div>
           )}
 
-        {/* Desktop Controls Hint Pill (Gated strictly on !showTouchControls) */}
-        {gameState.status === 'PLAYING' &&
-          !isModalBlockingRef.current &&
-          !showTouchControls && (
-            <div className="pointer-events-none absolute bottom-2 left-1/2 -translate-x-1/2 z-10 px-3 py-1 rounded-full bg-slate-950/78 border border-teal-500/40 text-[11px] text-teal-100 font-medium whitespace-nowrap max-w-[96%] truncate">
-              WASD / Click Floor to Walk • Click &apos;!&apos;, Desks &amp; Doors
-              to Interact • M Map • Z Zoom ({cameraZoomMode}) •{' '}
-              {coffeeUsedThisLevel ? 'Coffee ✓' : 'Coffee +5%'}
-            </div>
-          )}
-
         {/* Compact Touch Hint Bar (Strictly below 38px touch controls baseline — 0px2 overlap!) */}
         {gameState.status === 'PLAYING' &&
           !isModalBlockingRef.current &&
@@ -10403,6 +10392,17 @@ export default function App() {
             </div>
           )}
       </div>
+
+      {/* Dedicated Non-Overlapping Controls Footer Bar (0px overlap with desks/VACANT badges!) */}
+      {gameState.status === 'PLAYING' &&
+        !isModalBlockingRef.current &&
+        !showTouchControls && (
+          <div className="shrink-0 w-full bg-[#0f2732] border-t border-teal-800/60 px-3 py-1 text-center text-[10.5px] sm:text-[11px] text-teal-100 font-medium leading-tight z-20">
+            WASD / Click Floor to Walk • Click &apos;!&apos;, Desks &amp; Doors
+            to Interact • M Map • Z Zoom ({cameraZoomMode}) •{' '}
+            {coffeeUsedThisLevel ? 'Coffee ✓' : 'Coffee +5%'}
+          </div>
+        )}
 
       {/* =================================================================== */}
       {/* TWO-THUMB MOBILE TOUCH CONTROLS (Safe left-8 / right-8 / bottom>=38)*/}

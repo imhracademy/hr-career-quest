@@ -1,0 +1,781 @@
+[
+  {
+    "id": "coworker_analyst",
+    "name": "Office Coworker Analyst",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Office Coworker Analyst",
+    "aspect_ratio": "1:1",
+    "usage": "Interactive coworker NPC for employee onboarding, payroll queries, morale events, and workplace scenario tasks.",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon corporate office analyst character, friendly expressive face with round dark-rimmed glasses, neatly styled black hair, warm coral-orange knit cardigan over a light collared shirt, tan trousers, comfortable dress shoes, holding a slim slate tablet, crisp dark ink outlines, clean vibrant cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE"
+    ],
+    "resolution": null
+  },
+  {
+    "id": "coworker_manager",
+    "name": "Department Manager NPC",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Department Manager NPC",
+    "aspect_ratio": "1:1",
+    "usage": "Interactive coworker NPC for team conflict, appraisal cycle, retention, policy compliance, and merger scenarios.",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon corporate department manager character, upright confident posture, neatly styled auburn hair, navy tailored vest over crisp sky-blue button-up shirt with rolled sleeves, dark slate trousers, leather dress shoes, silver wristwatch, holding a crisp tan HR folder, bold dark ink outlines, clean vibrant cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE"
+    ],
+    "resolution": null
+  },
+  {
+    "id": "player_hr",
+    "name": "Player HR Professional",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Player HR Professional",
+    "aspect_ratio": "1:1",
+    "usage": "Playable HR character navigating the office across all 10 career levels; flips horizontally when moving left.",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon corporate HR professional character, balanced slender proportions, cheerful confident expression, neat dark-brown hair, tailored bright-teal blazer over crisp cream button-down shirt, dark charcoal slacks, polished loafers, golden-clip ID lanyard on chest, holding a sleek slim clipboard, crisp dark ink outlines, vibrant clean cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE",
+      "WALK"
+    ],
+    "resolution": null
+  },
+  {
+    "id": "bgm_office_lounge",
+    "name": "Corporate Lounge Groove",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "music",
+    "description": "Corporate Lounge Groove",
+    "aspect_ratio": "1:1",
+    "usage": "Main background music loop playing softly during department selection, office exploration, scenarios, and quizzes.",
+    "chroma_key": false,
+    "prompt": "104 BPM, upbeat cheerful instrumental corporate lounge lo-fi groove, warm Rhodes electric piano chords, crisp playful marimba lead melody, smooth funky bassline, soft brushed drum kit and light shaker percussion, optimistic C major key, clean modern productive office vibe, strictly instrumental, seamless loop",
+    "actions": null,
+    "resolution": null
+  },
+  {
+    "id": "office_bg_junior",
+    "name": "Junior Open Office Floor",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "image_background",
+    "description": "Junior Open Office Floor",
+    "aspect_ratio": "16:9",
+    "usage": "Full-canvas 16:9 bounded office floor background for Levels 1 through 4 (HR Intern to Team Lead).",
+    "chroma_key": false,
+    "prompt": "Clean cartoon 2D corporate open-plan office floor layout with wide uncluttered walking aisles, muted desaturated pale-slate carpet zones, warm light-oak wood walkway strips, low-contrast pastel walls along the upper edge with large sunlit office windows, minimalist reception mat near entrance, soft even daylight, zero characters, zero clutter in walkways, Oblique 3/4 top-down view.",
+    "actions": null,
+    "resolution": null
+  },
+  {
+    "id": "plant_office",
+    "name": "Potted Office Plant",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "image_other",
+    "description": "Potted Office Plant",
+    "aspect_ratio": "1:1",
+    "usage": "Decorative corporate office greenery lining cabin corners and corridors.",
+    "chroma_key": true,
+    "prompt": "Compact cylindrical warm-cream ceramic office planter pot with a lush, rounded cluster of broad glossy emerald-green fiddle-leaf indoor plant foliage rising neatly above it, balanced upright proportions, crisp cartoon dark outlines, clean vibrant shading, centered with generous empty margin, Oblique 3/4 top-down view.",
+    "actions": null,
+    "resolution": null
+  },
+  {
+    "id": "marker_exclamation",
+    "name": "Task Exclamation Marker",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "image_other",
+    "description": "Task Exclamation Marker",
+    "aspect_ratio": "1:1",
+    "usage": "Floating animated '!' icon hovering over coworkers and desks that have active HR decision scenarios.",
+    "chroma_key": true,
+    "prompt": "Symmetrical rounded amber-gold cartoon quest marker pin with a small pointed bottom tip and glossy beveled rim, displaying a bold thick dark-navy exclamation mark centered inside, high-contrast crisp ink outline, clean glossy highlights, centered with generous empty margin, Oblique 3/4 top-down view.",
+    "actions": null,
+    "resolution": null
+  },
+  {
+    "id": "badge_trophy_chro",
+    "name": "CHRO Mastery Trophy Emblem",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "image_other",
+    "description": "CHRO Mastery Trophy Emblem",
+    "aspect_ratio": "1:1",
+    "usage": "Displayed on promotion celebration overlays and the Level 10 CHRO Grand Victory Screen.",
+    "chroma_key": true,
+    "prompt": "Symmetrical gleaming golden corporate excellence trophy cup on a dark-walnut pedestal, framed by crisp emerald-teal laurel wreath leaves and crowned by a bright golden five-point star, bold cartoon outlines, glossy metallic highlights, centered with generous empty margin, Oblique 3/4 top-down view.",
+    "actions": null,
+    "resolution": null
+  },
+  {
+    "id": "office_bg_executive",
+    "name": "Executive Penthouse & Boardroom Floor",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "image_background",
+    "description": "Executive Penthouse & Boardroom Floor",
+    "aspect_ratio": "16:9",
+    "usage": "Full-canvas 16:9 bounded office floor background for Levels 9 and 10 (GM and CHRO).",
+    "chroma_key": false,
+    "prompt": "Clean cartoon 2D executive corporate penthouse floor layout with wide open walking corridors, polished pale-walnut herringbone wood floors, a large muted desaturated navy-slate carpet zone in the central boardroom area, a grand corner executive suite zone on the upper right, panoramic sunlit glass walls along the upper border with soft skyline reflections, low-contrast refined palette, zero characters, zero blocking clutter, Oblique 3/4 top-down view.",
+    "actions": null,
+    "resolution": null
+  },
+  {
+    "id": "office_bg_manager",
+    "name": "Manager Wing Office Floor",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "image_background",
+    "description": "Manager Wing Office Floor",
+    "aspect_ratio": "16:9",
+    "usage": "Full-canvas 16:9 bounded office floor background for Levels 5 through 8 (Assistant Manager to AGM).",
+    "chroma_key": false,
+    "prompt": "Clean cartoon 2D corporate manager wing floor layout with wide clear walkways, a spacious private glass-partitioned manager cabin zone on the upper right, a conference room carpet zone on the upper left, soft desaturated teal-gray carpet tiles paired with warm honey-oak wood corridors, low-contrast architectural trim and bright office windows along the upper wall, zero characters, zero furniture clutter blocking corridors, Oblique 3/4 top-down view.",
+    "actions": null,
+    "resolution": null
+  },
+  {
+    "id": "desk_workstation",
+    "name": "Office Workstation Desk",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "image_other",
+    "description": "Office Workstation Desk",
+    "aspect_ratio": "1:1",
+    "usage": "Standard employee desk and player's junior workstation prop placed across the office floor.",
+    "chroma_key": true,
+    "prompt": "Wide rectangular light-oak modern office desk with low-profile silhouette, two sleek charcoal desktop monitors, compact keyboard and mouse, bright turquoise ceramic coffee mug, neat stack of resume folders, and an ergonomic slate-blue swivel chair tucked behind it, bold cartoon ink outlines, clean shading, centered with generous empty margin, Oblique 3/4 top-down view.",
+    "actions": null,
+    "resolution": null
+  },
+  {
+    "id": "desk_executive",
+    "name": "Executive Cabin Desk",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "image_other",
+    "description": "Executive Cabin Desk",
+    "aspect_ratio": "1:1",
+    "usage": "Player's upgraded private cabin desk for Manager, AGM, GM, and CHRO levels.",
+    "chroma_key": true,
+    "prompt": "Broad sturdy rich-mahogany executive office desk with rectangular grand proportions, plush dark-espresso leather swivel armchair behind it, open silver laptop, warm brass desk lamp, leather blotter pad, and a gleaming gold desk nameplate plaque on the front edge, bold cartoon outlines, vibrant clean shading, centered with generous margin, Oblique 3/4 top-down view.",
+    "actions": null,
+    "resolution": null
+  },
+  {
+    "id": "executive_ceo",
+    "name": "Executive CEO NPC",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Executive CEO NPC",
+    "aspect_ratio": "1:1",
+    "usage": "Interactive senior executive NPC for budget planning, compliance audits, salary negotiations, HR ROI, and Level 10 CHRO boardroom scenarios.",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon senior corporate executive CEO character, tall poised proportions, composed authoritative yet approachable expression, neatly groomed silver-streaked hair, tailored charcoal two-piece suit, crisp light dress shirt, rich burgundy tie, small gold lapel pin, polished oxford shoes, holding a leather executive portfolio, crisp dark ink outlines, clean cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE"
+    ],
+    "resolution": null
+  },
+  {
+    "id": "table_boardroom",
+    "name": "Conference Boardroom Table",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "image_other",
+    "description": "Conference Boardroom Table",
+    "aspect_ratio": "1:1",
+    "usage": "Central meeting room and Level 10 CHRO executive boardroom centerpiece.",
+    "chroma_key": true,
+    "prompt": "Elongated oval polished-walnut corporate boardroom table with broad balanced proportions, six matching sleek navy-blue conference chairs arranged symmetrically around it, neat open strategy folders, silver speakerphone puck, and a glass carafe centered on the tabletop, crisp cartoon dark outlines, clean cel-shading, centered with generous margin, Oblique 3/4 top-down view.",
+    "actions": null,
+    "resolution": null
+  },
+  {
+    "id": "bookshelf_cabinet",
+    "name": "HR Filing Cabinet & Bookshelf",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "image_other",
+    "description": "HR Filing Cabinet & Bookshelf",
+    "aspect_ratio": "1:1",
+    "usage": "Office storage furniture prop for HR archives, compliance audits, and cabin walls.",
+    "chroma_key": true,
+    "prompt": "Compact rectangular light-wood and brushed-steel corporate filing cabinet and shelf credenza with neat rows of teal, amber, and navy HR policy binders, labeled archive boxes, and a small framed certificate on top, crisp cartoon ink outlines, clean shading, centered with generous margin, Oblique 3/4 top-down view.",
+    "actions": null,
+    "resolution": null
+  },
+  {
+    "id": "coffee_machine",
+    "name": "Office Coffee Machine Station",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "image_other",
+    "description": "Office Coffee Machine Station",
+    "aspect_ratio": "1:1",
+    "usage": "Interactive office coffee machine prop placed in the breakroom corner; clicking or interacting with it boosts Employee Happiness by +5% once per level.",
+    "chroma_key": true,
+    "prompt": "Compact rectangular modern brushed-steel and bright-teal corporate espresso coffee machine resting neatly on a small light-oak breakroom counter stand, featuring glowing amber indicator buttons, a glass coffee carafe, two stacked white ceramic mugs, and gentle wisps of warm steam, crisp bold cartoon ink outlines, clean vibrant cel-shading, centered with generous empty margin, Oblique 3/4 top-down view.",
+    "actions": null,
+    "resolution": "1K"
+  },
+  {
+    "id": "npc_hr_female",
+    "name": "Female HR Team Member",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Female HR Team Member",
+    "aspect_ratio": "1:1",
+    "usage": "Female HR team member NPC (e.g., Priya Nair, HR Coordinator, Talent Sourcer, HR Manager) patrolling and interacting across office levels.",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon South Asian woman HR specialist, slender balanced proportions, warm brown skin, expressive friendly smile, neat dark-brown hair tied in a tidy low ponytail, smart-casual soft pastel-teal tailored blazer over crisp cream blouse, dark navy dress trousers, neat flats, visible blue corporate ID badge lanyard around neck, holding a sleek HR clipboard, crisp dark ink outlines, vibrant clean cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE",
+      "WALK"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "npc_hr_male",
+    "name": "Male HR Team Member",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Male HR Team Member",
+    "aspect_ratio": "1:1",
+    "usage": "Male HR team member NPC (e.g., Omar Farooq, Recruiter, HR Partner, HR Manager) patrolling and interacting across office levels.",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon Middle Eastern man HR coordinator, upright balanced medium proportions, warm olive-tan skin, warm approachable smile, neatly styled short black hair and tidy short beard, smart-casual tailored navy blazer over crisp pastel-blue dress shirt, charcoal trousers, brown dress shoes, visible corporate ID lanyard on chest, holding a compact digital tablet, bold dark ink outlines, clean vibrant cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE",
+      "WALK"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "npc_tech_female",
+    "name": "Female Tech & Design Employee",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Female Tech & Design Employee",
+    "aspect_ratio": "1:1",
+    "usage": "Female regular employee, designer, or engineering lead NPC (e.g., Hannah Park, Frontend Dev, UX Designer, Product Lead).",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon East Asian woman software developer and product designer, slender compact proportions, light warm skin, cheerful expression with modern dark-framed eyeglasses, sleek chin-length black bob hair with side bangs, casual sage-green cotton zip hoodie over crisp white crew-neck t-shirt, dark indigo jeans, clean white sneakers, holding a slim stylus tablet, crisp dark ink outlines, clean vibrant cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE",
+      "WALK"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "npc_tech_male",
+    "name": "Male Tech & IT Employee",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Male Tech & IT Employee",
+    "aspect_ratio": "1:1",
+    "usage": "Male regular employee, IT desk specialist, developer, or tech lead NPC (e.g., Leo Vance, IT Support, Senior Engineer).",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon Black man IT specialist and engineering lead, sturdy balanced proportions, rich deep-brown skin, friendly upbeat grin, clean short fade haircut, casual open crimson-and-navy plaid flannel shirt with rolled sleeves over a light heather-gray t-shirt, wireless headphones resting around neck, dark denim trousers, casual canvas sneakers, holding a compact silver laptop under one arm, crisp dark ink outlines, vibrant clean cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE",
+      "WALK"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "npc_casual_female",
+    "name": "Female Casual Staff & Candidate",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Female Casual Staff & Candidate",
+    "aspect_ratio": "1:1",
+    "usage": "Female office employee or visiting interview candidate NPC (used for Level 1 Reception-to-Meeting-Room escort and diverse employee roles across levels).",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon Hispanic woman office associate and job candidate, balanced slender proportions, warm tan skin, bright friendly eyes, shoulder-length wavy chestnut-brown hair, casual soft sky-blue collared polo shirt paired with a light warm-mustard open cardigan, neat khaki trousers, brown loafers, holding a tidy manila resume portfolio, crisp dark ink outlines, clean vibrant cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE",
+      "WALK"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "npc_exec_female",
+    "name": "Female Senior Executive VP",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Female Senior Executive VP",
+    "aspect_ratio": "1:1",
+    "usage": "Female senior leadership NPC (VP, Director, CFO, Legal Counsel) in formal business suit for Levels 7 to 10.",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon senior female corporate vice president and board director, tall poised upright proportions, medium warm skin, confident composed smile, neatly styled dark hair with subtle silver streaks in an executive updo, formal tailored midnight-navy business pantsuit jacket and matching trousers over crisp ivory silk button-up blouse, structured burgundy executive neck-scarf tie, small gold lapel pin, polished heels, holding a dark leather boardroom portfolio, crisp dark ink outlines, clean vibrant cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE",
+      "WALK"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "item_laptop",
+    "name": "Corporate Onboarding Laptop",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "image_other",
+    "description": "Corporate Onboarding Laptop",
+    "aspect_ratio": "1:1",
+    "usage": "Collectible IT Desk onboarding item displayed in the bottom inventory slot and placed on the Empty New-Hire Desk during Level 1.",
+    "chroma_key": true,
+    "prompt": "Compact open brushed-silver modern corporate laptop computer with clean rectangular slim proportions, glowing sky-blue screen displaying a minimalist check-mark setup graphic, crisp dark-charcoal keyboard base, bold cartoon ink outlines, clean vibrant cel-shading, centered with generous empty margin, Oblique 3/4 top-down view.",
+    "actions": null,
+    "resolution": "1K"
+  },
+  {
+    "id": "item_welcome_kit",
+    "name": "HR Welcome Kit Box",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "image_other",
+    "description": "HR Welcome Kit Box",
+    "aspect_ratio": "1:1",
+    "usage": "Collectible HR Filing Cabinet onboarding item displayed in the bottom inventory slot and placed on the Empty New-Hire Desk during Level 1.",
+    "chroma_key": true,
+    "prompt": "Compact sturdy rectangular bright-teal corporate HR Welcome Kit presentation box with clean cubic proportions, slightly open lid displaying a crisp white employee handbook, coral-accented travel mug, and a neatly coiled golden-clip ID lanyard tucked inside, bold cartoon dark outlines, clean glossy cel-shading, centered with generous empty margin, Oblique 3/4 top-down view.",
+    "actions": null,
+    "resolution": "1K"
+  },
+  {
+    "id": "player_hr_junior",
+    "name": "Player HR Junior Outfit (L1-2)",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Player HR Junior Outfit (L1-2)",
+    "aspect_ratio": "1:1",
+    "usage": "Playable HR protagonist wardrobe for Levels 1 and 2 (HR Intern and HR Executive).",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon corporate HR junior protagonist character, balanced slender proportions, cheerful confident expression, neat dark-brown hair, smart-casual light sky-blue button-down shirt with sleeves neatly rolled to forearms, casual slate-gray chino trousers, dark brown loafers, visible bright-teal corporate HR ID badge lanyard hanging around neck, holding a slim clipboard, crisp dark ink outlines, vibrant clean cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE",
+      "WALK"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "player_hr_mid",
+    "name": "Player HR Business-Casual Outfit (L3-5)",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Player HR Business-Casual Outfit (L3-5)",
+    "aspect_ratio": "1:1",
+    "usage": "Playable HR protagonist wardrobe for Levels 3 to 5 (Senior Executive, Team Lead, and Assistant Manager).",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon corporate HR mid-level protagonist character, balanced slender proportions, confident friendly expression, neat dark-brown hair, business-casual crisp white long-sleeve button-down dress shirt layered under a fitted slate-navy sleeveless knit sweater vest, neat teal necktie, dark charcoal dress trousers, polished black dress shoes, corporate ID badge clipped at belt, holding a neat tablet, crisp dark ink outlines, vibrant clean cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE",
+      "WALK"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "player_hr_manager",
+    "name": "Player HR Manager Blazer Outfit (L6-8)",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Player HR Manager Blazer Outfit (L6-8)",
+    "aspect_ratio": "1:1",
+    "usage": "Playable HR protagonist wardrobe for Levels 6 to 8 (Manager, Senior Manager, and AGM).",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon corporate HR manager protagonist character, poised balanced slender proportions, confident composed expression, neat dark-brown hair, tailored structured dark-navy business blazer jacket over a crisp pale-ivory formal button-down shirt, crisp silver collar pin, tailored dark-charcoal formal trousers, polished leather oxford shoes, holding a sleek leather management portfolio, crisp dark ink outlines, vibrant clean cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE",
+      "WALK"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "player_hr_exec",
+    "name": "Player CHRO Executive Suit (L9-10)",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Player CHRO Executive Suit (L9-10)",
+    "aspect_ratio": "1:1",
+    "usage": "Playable HR protagonist wardrobe for Levels 9 and 10 (General Manager and CHRO).",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon corporate executive CHRO protagonist character, poised distinguished slender proportions, warm authoritative smile, neat dark-brown hair, luxury dark charcoal-black tailored three-piece business suit with matching buttoned waistcoat vest, crisp white formal shirt, rich royal-burgundy and gold silk necktie, gleaming golden star leadership lapel badge on chest, polished black leather oxfords, crisp dark ink outlines, vibrant clean cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE",
+      "WALK"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "dept_bg_reception",
+    "name": "Reception & Lobby Floor",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "image_background",
+    "description": "Reception & Lobby Floor",
+    "aspect_ratio": "16:9",
+    "usage": "Full-canvas 16:9 scene floor for the Reception & Lobby zone of the Corporate Building.",
+    "chroma_key": false,
+    "prompt": "Clean cartoon 2D corporate headquarters Reception and Lobby floor layout with polished pale-cream stone floor tiles, a soft desaturated teal waiting-lounge rug zone on the left, wide glass atrium entrance windows along the upper wall, subtle potted greenery recesses along the top wall, wide clear uncluttered walking paths across the center, low-contrast warm welcoming daylight, zero characters, zero furniture blocking corridors, Oblique 3/4 top-down view.",
+    "actions": null,
+    "resolution": "1K"
+  },
+  {
+    "id": "dept_bg_it",
+    "name": "IT & Engineering Floor",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "image_background",
+    "description": "IT & Engineering Floor",
+    "aspect_ratio": "16:9",
+    "usage": "Full-canvas 16:9 scene floor for the IT & Engineering Floor zone of the Corporate Building.",
+    "chroma_key": false,
+    "prompt": "Clean cartoon 2D corporate IT and Engineering department floor layout with cool desaturated slate-gray anti-static floor tiles, subtle muted blue-gray carpet work zones, a frosted glass server bay wall along the upper edge with soft cyan architectural light strips, wide open unobstructed walking aisles across the room, low-contrast clean modern lighting, zero characters, zero clutter in walkways, Oblique 3/4 top-down view.",
+    "actions": null,
+    "resolution": "1K"
+  },
+  {
+    "id": "dept_bg_finance",
+    "name": "Finance & Payroll Floor",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "image_background",
+    "description": "Finance & Payroll Floor",
+    "aspect_ratio": "16:9",
+    "usage": "Full-canvas 16:9 scene floor for the Finance & Payroll Zone of the Corporate Building.",
+    "chroma_key": false,
+    "prompt": "Clean cartoon 2D corporate Finance and Payroll department floor layout with refined pale-beige wood walkways, calm desaturated sage-gray carpet desk zones, classic muted walnut wall paneling and frosted glass archive windows along the upper wall, tidy low-contrast architectural lines, wide uncluttered open paths across the center, even soft lighting, zero characters, zero blocking furniture, Oblique 3/4 top-down view.",
+    "actions": null,
+    "resolution": "1K"
+  },
+  {
+    "id": "dept_bg_sales",
+    "name": "Sales & Marketing Bay Floor",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "image_background",
+    "description": "Sales & Marketing Bay Floor",
+    "aspect_ratio": "16:9",
+    "usage": "Full-canvas 16:9 scene floor for the Sales & Marketing Bay zone of the Corporate Building.",
+    "chroma_key": false,
+    "prompt": "Clean cartoon 2D corporate Sales and Marketing Bay floor layout with warm light honey-oak floor planks, soft desaturated warm-slate and muted sand carpet work zones, sleek glass acoustic phone-booth alcoves and bright windows along the upper wall, wide uncluttered central aisles, upbeat natural daylight, low-contrast refined palette, zero characters, zero clutter blocking walkways, Oblique 3/4 top-down view.",
+    "actions": null,
+    "resolution": "1K"
+  },
+  {
+    "id": "prop_server_rack",
+    "name": "IT Server Rack Tower",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "image_other",
+    "description": "IT Server Rack Tower",
+    "aspect_ratio": "1:1",
+    "usage": "Department furniture prop placed along the IT & Engineering Floor.",
+    "chroma_key": true,
+    "prompt": "Tall rectangular matte-charcoal steel corporate server rack cabinet with sturdy boxy proportions, neat horizontal blade server bays behind a glass-rimmed front frame, crisp glowing cyan and emerald indicator LED dots, subtle cooling vents along the top rim, bold cartoon ink outlines, clean vibrant cel-shading, centered with generous empty margin, Oblique 3/4 top-down view.",
+    "actions": null,
+    "resolution": "1K"
+  },
+  {
+    "id": "prop_whiteboard_sales",
+    "name": "Sales Target Whiteboard",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "image_other",
+    "description": "Sales Target Whiteboard",
+    "aspect_ratio": "1:1",
+    "usage": "Department furniture prop placed in the Sales & Marketing Bay.",
+    "chroma_key": true,
+    "prompt": "Upright rectangular white dry-erase presentation board mounted on a slim brushed-aluminum wheeled easel stand with clean vertical proportions, displaying a neat ascending emerald-green sales bar chart, bold coral upward growth arrow, tiny blue and yellow sticky notes, and a marker tray along the bottom ledge, bold cartoon dark outlines, clean cel-shading, centered with generous empty margin, Oblique 3/4 top-down view.",
+    "actions": null,
+    "resolution": "1K"
+  },
+  {
+    "id": "prop_lounge_sofa",
+    "name": "Executive & Lobby Lounge Sofa",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "image_other",
+    "description": "Executive & Lobby Lounge Sofa",
+    "aspect_ratio": "1:1",
+    "usage": "Furniture prop for the Reception & Lobby waiting area and the Level 8-10 Luxury Corner Executive Office Suite inside the HR Wing.",
+    "chroma_key": true,
+    "prompt": "Wide low-profile rectangular plush deep-teal upholstered three-seater corporate lounge sofa with crisp wooden legs, two warm amber-gold accent cushions, and a sleek low rectangular walnut coffee table resting neatly in front of it, bold cartoon dark ink outlines, clean vibrant cel-shading, centered with generous empty margin, Oblique 3/4 top-down view.",
+    "actions": null,
+    "resolution": "1K"
+  },
+  {
+    "id": "player_male_senior",
+    "name": "Player Male Senior Leadership Suit (L7-8)",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Player Male Senior Leadership Suit (L7-8)",
+    "aspect_ratio": "1:1",
+    "usage": "Playable Male HR character wardrobe for Levels 7 and 8 (Senior Manager and AGM).",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon male corporate senior HR leader, poised upright proportions, confident friendly smile, neatly styled dark-brown hair, tailored charcoal-gray two-piece leadership business suit over crisp ivory dress shirt, rich burgundy silk tie, crisp folded white pocket square in chest pocket, dark dress shoes, slim executive folio in hand, bold dark ink outlines, vibrant clean cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE",
+      "WALK"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "player_female_junior",
+    "name": "Player Female Junior Outfit (L1-2)",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Player Female Junior Outfit (L1-2)",
+    "aspect_ratio": "1:1",
+    "usage": "Playable Female HR character wardrobe for Levels 1 and 2 (HR Intern and HR Executive).",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon female corporate HR intern and executive, slender balanced proportions, cheerful friendly smile, neat shoulder-length dark hair, smart-casual light sky-blue collared button-up top with neatly rolled sleeves, tailored sand-beige trousers, comfortable dark flats, visible teal corporate ID badge lanyard around neck, holding a slim clipboard, crisp dark ink outlines, vibrant clean cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE",
+      "WALK"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "player_female_mid",
+    "name": "Player Female Mid-Level Outfit (L3-4)",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Player Female Mid-Level Outfit (L3-4)",
+    "aspect_ratio": "1:1",
+    "usage": "Playable Female HR character wardrobe for Levels 3 and 4 (Senior Executive and Team Lead).",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon female corporate HR team lead, balanced slender upright proportions, warm confident expression, neatly styled dark hair in a half-up look, crisp ivory collared formal blouse layered under a tailored muted-teal knit cardigan blazer, dark navy dress trousers, neat loafers, silver watch, holding a slim HR folder, bold dark ink outlines, clean vibrant cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE",
+      "WALK"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "player_female_manager",
+    "name": "Player Female Manager Suit (L5-6)",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Player Female Manager Suit (L5-6)",
+    "aspect_ratio": "1:1",
+    "usage": "Playable Female HR character wardrobe for Levels 5 and 6 (Assistant Manager and Manager).",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon female corporate HR manager, upright poised proportions, confident professional smile, neat sleek dark hair, structured tailored deep-navy executive blazer and matching tailored pant-suit trousers over a crisp pearl-white collared blouse, subtle gold-clip ID badge, dark dress pumps, holding a sleek slate tablet, crisp dark ink outlines, vibrant clean cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE",
+      "WALK"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "player_female_senior",
+    "name": "Player Female Senior Power Suit (L7-8)",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Player Female Senior Power Suit (L7-8)",
+    "aspect_ratio": "1:1",
+    "usage": "Playable Female HR character wardrobe for Levels 7 and 8 (Senior Manager and AGM).",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon female corporate senior HR director, tall poised proportions, composed confident smile, neatly styled dark hair in a sleek chignon bun, designer charcoal-gray tailored power suit jacket and matching trousers over crisp cream blouse, elegant draped emerald-teal silk accent scarf at collar, polished dark heels, leather executive portfolio, bold dark ink outlines, clean vibrant cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE",
+      "WALK"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "player_female_exec",
+    "name": "Player Female CHRO Executive Suit (L9-10)",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Player Female CHRO Executive Suit (L9-10)",
+    "aspect_ratio": "1:1",
+    "usage": "Playable Female HR character wardrobe for Levels 9 and 10 (General Manager and CHRO).",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon female Chief Human Resources Officer executive, tall commanding poised proportions, warm authoritative smile, sleek styled dark hair in an executive updo, luxury tailored midnight-obsidian executive power suit jacket with sharp satin lapels and matching trousers, crisp ivory silk neck scarf, gleaming golden starburst lapel brooch, polished dress heels, leather boardroom portfolio, crisp dark ink outlines, vibrant clean cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE",
+      "WALK"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "npc_finance_male",
+    "name": "Male Finance Analyst NPC",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Male Finance Analyst NPC",
+    "aspect_ratio": "1:1",
+    "usage": "Unique Male Finance & Payroll employee sprite for IMHR Academy corporate roster (20-character anti-duplicate pool).",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon East Asian man finance and payroll specialist, slender upright proportions, light warm skin, composed friendly smile, neat side-parted black hair, slim dark-rimmed rectangular glasses, crisp white collared dress shirt with emerald-green necktie under a tailored slate-gray sweater vest, dark charcoal dress trousers, polished black dress shoes, holding a neat navy accounting ledger, crisp dark ink outlines, clean vibrant cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE",
+      "WALK"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "npc_sales_male",
+    "name": "Male Sales Executive NPC",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Male Sales Executive NPC",
+    "aspect_ratio": "1:1",
+    "usage": "Unique Male Sales & Marketing employee sprite for IMHR Academy corporate roster (20-character anti-duplicate pool).",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon Hispanic man sales and marketing executive, balanced athletic proportions, warm tan skin, energetic confident grin, wavy dark-brown hair and neat trimmed mustache, smart-casual tailored burgundy blazer over a crisp open-collar ivory dress shirt, tan khaki trousers, brown leather loafers, holding a slim presentation folder, bold dark ink outlines, clean vibrant cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE",
+      "WALK"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "npc_tech_male_alt",
+    "name": "Male Software Developer NPC",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Male Software Developer NPC",
+    "aspect_ratio": "1:1",
+    "usage": "Unique Male IT & Engineering employee sprite for IMHR Academy corporate roster (20-character anti-duplicate pool).",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon South Asian young man software developer, balanced medium proportions, warm brown skin, bright approachable expression, thick curly black hair, casual warm mustard-yellow knit crewneck sweater layered over a light-blue collared shirt, dark indigo denim jeans, clean gray sneakers, holding a slim silver tablet, crisp dark ink outlines, vibrant clean cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "npc_exec_male_alt",
+    "name": "Male Senior VP Executive NPC",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Male Senior VP Executive NPC",
+    "aspect_ratio": "1:1",
+    "usage": "Unique Male Senior Leadership / VP sprite for IMHR Academy corporate roster (20-character anti-duplicate pool).",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon Black senior corporate vice president, tall dignified poised proportions, rich deep-brown skin, authoritative warm smile, closely cropped salt-and-pepper hair, tidy salt-and-pepper goatee, thin gold-rimmed glasses, formal tailored midnight-navy three-piece business suit with matching waistcoat, crisp pale shirt, warm amber-gold silk necktie, polished oxfords, holding a dark leather boardroom folio, crisp dark ink outlines, clean vibrant cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "npc_finance_female",
+    "name": "Female Finance Specialist NPC",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Female Finance Specialist NPC",
+    "aspect_ratio": "1:1",
+    "usage": "Unique Female Finance & Payroll employee sprite for IMHR Academy corporate roster (20-character anti-duplicate pool).",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon Black woman finance and payroll specialist, poised slender proportions, rich deep-brown skin, confident bright smile, neat braided black hair styled in a tidy high bun, stylish thin gold-rimmed glasses, crisp ivory button-up blouse under a structured plum-purple formal vest, dark slate dress trousers, neat low heels, holding a tidy financial clipboard, crisp dark ink outlines, clean vibrant cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE",
+      "WALK"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "npc_sales_female",
+    "name": "Female Sales Lead NPC",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Female Sales Lead NPC",
+    "aspect_ratio": "1:1",
+    "usage": "Unique Female Sales & Marketing employee sprite for IMHR Academy corporate roster (20-character anti-duplicate pool).",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon fair-skinned woman sales and marketing lead, balanced upright proportions, friendly confident smile, shoulder-length wavy golden-blonde hair, small pearl stud earrings, smart-casual tailored coral-red blazer over crisp white blouse, dark navy slacks, brown flats, holding a slim pitch tablet, crisp dark ink outlines, vibrant clean cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE",
+      "WALK"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "npc_hr_female_alt",
+    "name": "Female HR Partner NPC",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Female HR Partner NPC",
+    "aspect_ratio": "1:1",
+    "usage": "Unique Female HR Wing employee sprite for IMHR Academy corporate roster (20-character anti-duplicate pool).",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon East Asian woman HR partner, slender balanced proportions, light warm skin, warm welcoming smile, long straight dark-brown hair neatly parted to the side, smart-casual tailored periwinkle-lavender blazer over crisp white collared blouse, dark charcoal trousers, neat flats, visible bright-teal corporate ID lanyard on chest, holding a sleek HR notebook, crisp dark ink outlines, clean vibrant cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "npc_tech_female_alt",
+    "name": "Female IT Engineer NPC",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Female IT Engineer NPC",
+    "aspect_ratio": "1:1",
+    "usage": "Unique Female IT & Engineering employee sprite for IMHR Academy corporate roster (20-character anti-duplicate pool).",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon Middle Eastern woman IT systems engineer, balanced medium proportions, warm olive-tan skin, upbeat focused smile, curly shoulder-length auburn-brown hair, casual cobalt-blue short-sleeve collared polo shirt, dark charcoal denim jeans, clean navy sneakers, holding a compact brushed-silver laptop under one arm, crisp dark ink outlines, vibrant clean cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE"
+    ],
+    "resolution": "2K"
+  },
+  {
+    "id": "npc_exec_female_alt",
+    "name": "Female Senior Director NPC",
+    "art_style": "cartoon",
+    "category": null,
+    "media_type": "spritesheet",
+    "description": "Female Senior Director NPC",
+    "aspect_ratio": "1:1",
+    "usage": "Unique Female Senior Leadership / Director sprite for IMHR Academy corporate roster (20-character anti-duplicate pool).",
+    "chroma_key": true,
+    "prompt": "Full-body cartoon South Asian woman senior corporate director, tall poised upright proportions, warm brown skin, composed confident smile, sleek dark-brown shoulder-length hair, stylish tortoise-shell eyeglasses, formal tailored deep emerald-green business pantsuit over crisp cream silk blouse, small gold lapel pin, polished dark heels, holding a slim tan leather folder, crisp dark ink outlines, clean vibrant cel-shading, centered with generous margin",
+    "actions": [
+      "IDLE"
+    ],
+    "resolution": "2K"
+  }
+]

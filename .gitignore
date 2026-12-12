@@ -1,0 +1,19 @@
+# Dependencies
+node_modules/
+
+# Build outputs (deploy-hostinger can be regenerated anytime via npm run build)
+dist/
+deploy-hostinger/
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+.vscode/
+.idea/

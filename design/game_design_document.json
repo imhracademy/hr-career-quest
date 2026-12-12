@@ -1,0 +1,119 @@
+{
+  "title": "HR Career Quest",
+  "language": [
+    "en"
+  ],
+  "hook": "Climb from Intern to CHRO",
+  "game_overview": "Run a 6-zone 2D corporate HQ with 28+ desks per dept, zero-quiz tactile HR stations, active hiring pipelines, and old-desk handovers from Intern to CHRO.",
+  "artstyle": "cartoon",
+  "genre": "rpg",
+  "winning_condition": "Reach Level 10 (CHRO), resolve the C-Suite Boardroom escalations, balance the IT/Finance/Sales budget to 100% and stamp the CHRO Executive Seal with all three KPI meters above 60%.",
+  "losing_condition": "Easy Mode: Any KPI meter (Happiness, Budget/Accuracy, Trust) hits 0% (Fired). Hard Mode: Lose all 3 Lives (losing 1 Life whenever the Master Level Timer hits 00:00 or any KPI hits 0%), triggering 'Career Over — Out of Lives'.",
+  "player_mode": "single_player",
+  "supported_orientations": [
+    "landscape",
+    "portrait"
+  ],
+  "input_methods": [
+    "touch",
+    "mouse",
+    "keyboard"
+  ],
+  "score_options": {
+    "score_type": "points",
+    "score_order": "higher_is_better"
+  },
+  "low_end_device_support": true,
+  "mobile_playable": true,
+  "tv_playable": false,
+  "content_descriptors": [],
+  "controls": [
+    {
+      "input": "W / A / S / D or Arrow Keys / Tap Floor / Touch: Left-thumb floating stick (analog XY)",
+      "action": "Walk across the 6 Corporate Building department scenes, bustling 28-desk floors, and labeled Exit Doors."
+    },
+    {
+      "input": "E / Spacebar / Tap Target / Touch: Right-thumb Interact (tap)",
+      "action": "Auto-walk to and interact with HR terminals, walk-in coworkers, pulsing VACANT desks, interactive props, escorted candidates, and Exit Doors."
+    },
+    {
+      "input": "M Key / Top HUD 'Building Map' Button",
+      "action": "Open the interactive 6-zone Corporate Building Blueprint Map with live headcounts, active task pins, and fast-travel."
+    },
+    {
+      "input": "Z Key / Top HUD Zoom Button",
+      "action": "Toggle smooth camera zoom between 1.0x (close-up) and 0.75x (wide floor overview) on top of viewport-adaptive base framing."
+    },
+    {
+      "input": "Mouse Click / Touch: Tap & Drag",
+      "action": "Operate tactile stamps, touch-friendly sliders, packing trays, payroll tables, hover/tap seated employees for Name & Role tooltips, and toggle the Task Checklist."
+    }
+  ],
+  "sections": [
+    {
+      "title": "Touch Controls Plan",
+      "content": "Supports 1-tap-to-walk anywhere on the office floor with animated destination ripples and 1-tap direct auto-walk & interact on any glowing NPC, desk, station, prop, or exit door—paired seamlessly with a left-thumb floating analog stick (XY) and right-thumb momentary Interact tap button. On touch devices, a compact non-overlapping touch hint reads 'Tap Floor to Walk • Tap ! or Doors to Interact • Map (M)'. All modals use max-h-[90dvh] vertical scrolling, >=42px touch buttons, and touch-drag sliders, while keyboard and mouse remain active on every device.",
+      "summary": "1-tap floor walking, 1-tap auto-walk & interact on targets, left-thumb floating analog stick, right-thumb Interact tap, and responsive 90dvh modals."
+    },
+    {
+      "title": "Design Pillars",
+      "content": "1. Authentic HR Progression: Every rank introduces realistic HR dilemmas scaling from resume screening to boardroom recession strategy. 2. Meaningful KPI Trade-offs: Balancing Employee Happiness, Budget/Accuracy, and Management Trust creates constant strategic tension. 3. Tangible Career Growth: Earning promotions visually upgrades the player's office workspace from an open cubicle to private cabins and the CHRO penthouse boardroom. 4. Accessible Mastery: Clear spatial cues, crisp cards, and practical HR quizzes make learning rewarding.",
+      "summary": "Core creative pillars shaping HR Career Quest."
+    },
+    {
+      "title": "Core Loop",
+      "content": "1. Start Screen: Pick Standard (10 tasks/level in 2 waves of 5) or Fast-Track (4 tasks/level) AND choose Easy Mode (Relaxed: gentle penalties, no Master Level Timer, unlimited lives) or Hard Mode (Executive Pressure: red HARD MODE HUD badge, 3 Lives ♥ ♥ ♥, Master Level Timer, per-task timers on all 10 tasks, and amplified penalties) — also switchable in the Pause Menu — then enter Human Resources. 2. Bustling Department Floors: Navigate 6 rooms (28-29 desks/dept, ~33% pulsing VACANT, Live Headcount, Live Annual CTC from 3.0 LPA, Z-key Zoom 1.0x/0.75x). 3. Hard Mode Pressure & 1st-Attempt Rules: Clear timed tasks/challenges on 1st attempt for full rewards ('✓ On-Time Clear'); missed timers mark '⚠ PENDING (OVERDUE)' with 0-reward clear-only retries. In Hard Mode, Master Level Timer (06:30 Lv.1-3, 07:00 Lv.4-6, 07:30 Lv.7-10) ticks alongside 50s-75s per-task timers on all tasks, with 3x facility drain (-3% Happy/5s), 2x category overdue penalties (-12%/-6%), and 2x major penalties (-20%). Hitting 00:00 or 0% KPI costs 1 Life ('Performance Warning — 1 Life Lost!' restores KPIs to 55% and resets Level Timer; 0 Lives triggers 'Career Over — Out of Lives'). 4. Replacement Handover & Appraisal Letter (Lv.1-9): Seat your replacement at your old desk to open the Official Appraisal Letter showing On-Time Rate, Hike %, New CTC, Reimbursements/Perks, and '♥ +1 BONUS LIFE EARNED!' for 100% level perfection in Hard Mode. 5. Level 10 CHRO Victory: Seal the 100% Boardroom Policy to view full CHRO career stats.",
+      "summary": "Easy Mode (Relaxed) or Hard Mode (Executive Pressure) with 3 Lives, Master Level Timer, 1st-attempt overdue rules, and Official Appraisal Letters."
+    },
+    {
+      "title": "10-Level Career Progression & Scenarios",
+      "content": "Zero quizzes and zero consecutive duplicate tasks across all 10 ranks (Levels 1-9 end with Mandatory Replacement Handover at your old desk): Lv.1 HR Intern — Office Tour, ID Badge & Biometric Sync, Kit Packing, A-Z Archive Folder Sorting + Onboarding Rush (60s). Lv.2 HR Executive — ATS Speed-Screening, Interview Schedule Clash Fixer, Call Booth Reference Check, Junior Hire + Double Walk-In Juggle (2 simultaneous overhead Patience Bars). Lv.3 Senior Executive — 3-Mismatch Finance Payroll Reconciler, Leave Calendar Balancer, Exit Asset Recovery to IT, Appraisal File Check + Payday Countdown (60s). Lv.4 Team Lead — Peer Shift Mediation, On-Desk Intern Coaching Checklist, Floor Compliance Walk, Bulk Hiring (2 Execs) + VIP Client Walkthrough (75s). Lv.5 Assistant Manager — Multi-Floor Headcount Audit (IT/Finance/Sales), Boardroom Workshop Setup, Policy Stamping, Urgent Backfill + Budget Freeze Challenge (keep Budget >= 55%). Lv.6 Manager — Star Analyst Retention Builder, Dept Manager Escalation, 2-Floor Grievance Investigation, Promotion Panel + Project Deadline Sprint (90s, seat 2 IT Execs). Lv.7 Senior Manager — 3-Floor POSH & Safety Compliance Audit (HR Archive, Finance Audit Files, IT Server Bay), Sales-to-IT Transfer Escort, Leadership Pipeline + Surprise Audit Timer (75s). Lv.8 AGM — Multi-Dept Morale Rescue, Glass Cabin Executive Headhunting, Compensation Band Rebalancing, PR Memo Seal + Walkout Prevention Crisis (80s Happiness drain). Lv.9 General Manager — Finance & Sales Dept Restructuring, Annual Appraisal Budget Split, Boardroom VP Prep + Triple-Metric Tightrope (keep all 3 KPIs >= 65%). Lv.10 CHRO — 4-Wing Policy Rollout, C-Suite Budget Alignment, Townhall Prep + Grand Finale Crisis (120s: VP retention + urgent exec hire + 100% Boardroom CHRO Seal).",
+      "summary": "Completely distinct, non-repetitive practical tasks and a unique Special Level Challenge on every rank (Lv.1 to Lv.10)."
+    },
+    {
+      "title": "Core Mechanics",
+      "content": "1. High-Density Desks & Live Lifecycle Seating: 28-29 workstations per dept (~33% pulsing VACANT); hires seat permanently while offboardings vacate desks and update live Headcount. 2. 100% Hands-On Tactile Stations (Zero Quizzes): ATS Resume Stamping, Interview Stamp, IT Kit Packing & Biometric ID Badge Printer, A-Z Archive Sorting, Schedule Clash Fixer, Call Booth Reference, Payroll Reconciler, Leave Balancer, Intern Coaching, Multi-Floor Audits, Grievance Investigation, Mediation & Retention Sliders, Comp Bands, Dept Restructuring, 100% CHRO Seal, plus timed activities (Inbox Triage, Team Celebration, Smart Seating, Townhall Prep, Expense Inspector, PMS Review, L&D Course Assigner, 3-Step Offboarding, 4-Theme Engagement Hub, Bill vs. No-Bill Reimbursement, Multi-Floor SOP Audit). 3. Easy vs. Hard Mode & 3-Lives System: Easy Mode uses -1% facility drain/5s, -6% overdue penalty, no Master Level Timer, and unlimited lives. Hard Mode activates red HARD MODE badge, 3 Hearts (♥ ♥ ♥, +1 Bonus Life for 100% level perfection on Appraisal Letter), Master Level Timer (06:30/07:00/07:30, pulsing red + beep <60s), active 50s-75s per-task timers on all 10 tasks, -3% Happy/5s facility drain, -12%/-6% category-matched overdue penalties, and -20% major failure penalties. 4. Strict Hard Mode Popup Mini-Game Rules (Hard Mode Popups Only): Every popup mini-game displays a top-right 'TIME 00:XX' countdown pill & progress bar (40s-60s, including 45s on Schedule Clash Fixer), tracks zero-mistake 1st-try-only rewards ('⚠ MISTAKE MADE • 0 REWARD (CLEAR ONLY)' badge & '✓ Mini-Game Cleared (0 Reward — Mistake Made)' toast if any error occurs), and applies a triple -10% Budget, -10% Happy, -10% Trust timeout penalty locking the popup at 0 Reward (Clear Only). 5. Strict 1st-Attempt Overdue System & Live Incidents: Overdue tasks require 0-reward clear-only retry and impact Appraisal Letter hikes; pause-safe Live Facility Alerts, Manager Escalations, and Walk-In Complaints run alongside Level Challenges ('TIME LEFT: MM:SS').",
+      "summary": "28-29 desks/dept, 26+ tactile stations, Easy/Hard Modes, 3-Lives survival, Master Level Timer, strict Hard Mode popup rules, and Live Office Incidents."
+    },
+    {
+      "title": "Movement & Scrolling Alignment",
+      "content": "Scrolling Axis: Multi-Directional across scrollable 1920x1160 high-density department floors and bounded Reception/Boardroom scenes. Canvas & Camera Behavior: Dynamically resizes on resize, orientationchange, and ResizeObserver using devicePixelRatio (capped at 2x) with viewport-adaptive base camera zoom combined with the 1.0x/0.75x Zoom toggle (Z). Camera smoothly clamps to exact room boundaries and centers rooms automatically when smaller than the viewport so no blank gutters or off-center clipping ever appear. Movement Physics Dynamics: Responsive 240 px/s walking via keyboard, floating stick, or 1-tap-to-walk / auto-walk-to-interact with smooth sliding AABB collision and cross-scene NPC escort following.",
+      "summary": "DPR-aware auto-adaptive canvas across Mobile, Tablet & Desktop with smart base zoom, room-clamped/centered framing, and 1-tap pathing."
+    },
+    {
+      "title": "Visual Hierarchy & Layering",
+      "content": "Layer Separation: Floor backgrounds use low-contrast slate, warm wood, and carpet palettes contrasted against crisp cartoon outlines on characters, desks, and pulsing '!' markers. Responsive HUD Overlay: On Desktop, a clean top HUD displays Rank, CTC, Headcount, Timers, Lives, and 3 KPI bars; on Mobile & Tablet (<900px width), the Top HUD condenses KPIs into a slim single-row bar with >=38px tap targets and word-wrapped instruction/challenge banners so at least 75% of the screen stays open for the playable office floor across portrait and landscape orientations.",
+      "summary": "Soft corporate floor backgrounds contrasted against crisp characters and a compact <900px Mobile/Tablet HUD keeping >=75% playfield open."
+    },
+    {
+      "title": "Characters & Office Cast",
+      "content": "1. Player Wardrobe Progression: Rank-scaled attire progressing from Junior smart-casual with visible HR lanyard (Lv.1-2) through business-casual (Lv.3-5), tailored manager blazers (Lv.6-8), and luxury executive 3-piece suits with golden leadership aura (Lv.9-10), celebrating tier jumps with a 'Wardrobe Upgraded!' sparkle burst. 2. 20-Character Unique NPC Roster (10 Male + 10 Female): Twenty visually distinct employee designs varying hairstyles, hair colors, skin tones, glasses, facial hair, scarves, ties, and department-matched attire (HR teal/navy/lavender blazers with lanyards, IT casual hoodies/flannel/sweaters/polos, Finance formal vests/ties/glasses, Sales smart-casual blazers, and Boardroom formal executive suits), strictly paired with gender-matched Male and Female name pools and synced 1:1 with modal portraits. 3. Strict No-Duplicate Active Character Pool & Cooldown: A centralized live CharacterRegistry tracks all active walk-in complainants, manager escalations, Reception hiring candidates, escorted followers, and current wave task NPCs so no two simultaneous active NPCs ever share a face, sprite, or name. Resolved walk-ins return to a recent-5 FIFO cooldown queue so fresh faces continuously appear across waves.",
+      "summary": "Rank-based Player Wardrobe progression plus a 20-character NPC roster (10 Male + 10 Female) governed by a strict zero-duplicate active registry and recent-5 cooldown pool."
+    },
+    {
+      "title": "Fairness Tools",
+      "content": "1. 60% Promotion Threshold Line: Each KPI bar features a visible 60% notch so players instantly see whether they qualify for promotion. 2. Floating '!' Waypoints & Task Counter: Remaining level tasks are listed compactly with pulsing '!' markers over exact coworkers/desks. 3. Decision Outcome Brief: After each choice, concise feedback explains why KPIs shifted, reinforcing real HR principles before the quiz. 4. Remediation Safety Net: If KPIs sit between 1% and 60% after finishing level tasks, an optional coaching/recovery task spawns so players can earn back KPIs instead of getting stuck.",
+      "summary": "Clear task indicators, KPI threshold markers, and post-choice explanations."
+    },
+    {
+      "title": "Juice & Game Feel",
+      "content": "Anticipation/Input Juice: Pulsing golden '!' icons bob above active task NPCs; interactive props (HR Filing Cabinet and Coffee Machine) show soft hover/proximity highlights and animated coffee steam. State Change Juice: Every decision or coffee break spawns color-coded staggered floating pop-up text above the player's head (e.g., '+10% Trust', '+5% Happiness', '-5% Budget') with animated HUD bar transitions. Impact/Resolution Juice: Passing a Promotion Exam bursts multi-colored celebratory confetti across the office, plays an ascending Web Audio fanfare chime, and smoothly transitions into the newly upgraded rank and office tier; hitting 0% triggers a dramatic 'Fired' stamp animation.",
+      "summary": "Floating KPI pop-ups above the player, steam & interactive prop feedback, promotion confetti, and Web Audio fanfare."
+    },
+    {
+      "title": "Social Mechanics & Audience",
+      "content": "Designed as a focused single-player simulation for business/HR learners, working professionals, and casual management sim fans. End-of-game Victory Summary displays final Career Score (sum of average KPIs + quiz mastery + zero-remediation bonus) for personal best replayability.",
+      "summary": "Single-player educational corporate simulation for students, HR learners, and casual sim fans."
+    },
+    {
+      "title": "Accessibility",
+      "content": "1. Untimed Decision & Quiz Cards: Players can read HR scenarios and exam questions at their own pace. 2. Icon + Text + Color KPI Cues: Every KPI meter pairs distinct icons (Smile, Briefcase/Coins, Handshake/Shield) with numeric percentages rather than color alone. 3. Multi-Input Parity: Full keyboard, click/tap-to-interact, and floating touch controls with generous hit targets.",
+      "summary": "Clear typography, colorblind-safe KPI icons, untimed reading, and full keyboard/mouse/touch support."
+    },
+    {
+      "title": "Structural Integrity",
+      "content": "Flow: Department Selection Start Screen (HR Unlocked; Finance, IT, Sales Locked; Standard 10-task / Fast-Track 4-task mode toggle) -> 6-Zone Corporate Building Active Play (Levels 1-10, Live CTC starting at 3.0 LPA) -> Tactile Station Modals & Special Level Challenges -> Legacy Replacement Handover (Levels 1-9) -> Official Promotion & Appraisal Letter Modal (Performance Rating, Hike %, New Annual CTC, Unlocked Reimbursements & Perks, 'Sign & Accept Appraisal Letter') -> Promotion Celebration & Wardrobe/Workspace Upgrade -> Level 10 CHRO Executive Policy Seal -> Grand CHRO Victory Screen (Final Annual CTC, Total Hires Seated, Desks Filled & Headcount, Escalations Solved, Challenges Cleared, Final KPIs) or Fired Game Over Screen with Retry Level / New Career.",
+      "summary": "Complete zero-quiz flow from Start Screen through Appraisal Letter promotions to CHRO Victory stats."
+    }
+  ]
+}

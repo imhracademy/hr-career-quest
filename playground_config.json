@@ -1,0 +1,86 @@
+{
+  "schema": [
+    {
+      "name": "playerSpeed",
+      "type": "number",
+      "label": "Walk Speed (px/s)",
+      "default": 255,
+      "min": 160,
+      "max": 380,
+      "step": 5
+    },
+    {
+      "name": "interactionRadius",
+      "type": "number",
+      "label": "Interact Radius (px)",
+      "default": 120,
+      "min": 80,
+      "max": 180,
+      "step": 10
+    },
+    {
+      "name": "startingKpi",
+      "type": "number",
+      "label": "Starting KPI (%)",
+      "default": 70,
+      "min": 50,
+      "max": 90,
+      "step": 5
+    },
+    {
+      "name": "promotionKpiThreshold",
+      "type": "number",
+      "label": "Promotion KPI Threshold (%)",
+      "default": 60,
+      "min": 40,
+      "max": 80,
+      "step": 5
+    },
+    {
+      "name": "taskBasePoints",
+      "type": "number",
+      "label": "Task Completion Points",
+      "default": 150,
+      "min": 50,
+      "max": 300,
+      "step": 25
+    },
+    {
+      "name": "promotionBonusPoints",
+      "type": "number",
+      "label": "Promotion Bonus Points",
+      "default": 300,
+      "min": 100,
+      "max": 600,
+      "step": 50
+    },
+    {
+      "name": "defaultMusicVolume",
+      "type": "number",
+      "label": "Default Music Volume",
+      "default": 0.22,
+      "min": 0,
+      "max": 1,
+      "step": 0.02
+    },
+    {
+      "name": "defaultSfxVolume",
+      "type": "number",
+      "label": "Default SFX Volume",
+      "default": 0.65,
+      "min": 0,
+      "max": 1,
+      "step": 0.05
+    }
+  ],
+  "values": {
+    "playerSpeed": 255,
+    "interactionRadius": 120,
+    "startingKpi": 70,
+    "promotionKpiThreshold": 60,
+    "taskBasePoints": 150,
+    "promotionBonusPoints": 300,
+    "defaultMusicVolume": 0.22,
+    "defaultSfxVolume": 0.65
+  }
+}

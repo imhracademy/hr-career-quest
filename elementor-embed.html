@@ -1,93 +1,222 @@
-<!--
-  HR Career Quest — IMHR Academy
-  Ready-to-paste Elementor HTML Widget Embed Code
-  Target URL: https://www.imhracademy.com/play-hr-quest/
--->
-<div id="imhr-game-wrapper" style="position:relative;width:100%;max-width:1280px;margin:0 auto;border-radius:16px;overflow:hidden;border:2px solid #14365d;background:#091920;box-shadow:0 16px 40px rgba(9,25,32,0.35);">
-  <!-- Top Bar with IMHR Academy Label + Fullscreen Button -->
-  <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;background:linear-gradient(90deg,#14365d 0%,#0f2732 100%);border-bottom:1px solid rgba(20,184,166,0.35);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;">
-    <div style="display:flex;align-items:center;gap:8px;min-width:0;">
-      <span style="display:inline-block;width:10px;height:10px;border-radius:999px;background:#14b8a6;flex-shrink:0;"></span>
-      <span style="color:#fcd34d;font-weight:800;font-size:13px;letter-spacing:0.04em;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
-        HR Career Quest — IMHR Academy
-      </span>
+<!-- HR Career Quest — IMHR Academy | Elementor HTML Widget Embed -->
+<style>
+  .imhr-game-wrapper,
+  .imhr-game-wrapper * {
+    box-sizing: border-box;
+  }
+  .imhr-game-wrapper {
+    position: relative;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
+    border-radius: 14px;
+    overflow: hidden;
+    border: 2px solid #14365d;
+    background: #091920;
+    box-shadow: 0 16px 40px rgba(9, 25, 32, 0.35);
+    font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  }
+  .imhr-game-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 14px;
+    background: linear-gradient(90deg, #14365d 0%, #0f2732 100%);
+    border-bottom: 1px solid rgba(20, 184, 166, 0.4);
+  }
+  .imhr-game-title-wrap {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .imhr-game-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 9999px;
+    background: #14b8a6;
+    flex-shrink: 0;
+  }
+  .imhr-game-title {
+    margin: 0;
+    color: #fcd34d;
+    font-weight: 800;
+    font-size: 14px;
+    letter-spacing: 0.03em;
+    line-height: 1.2;
+  }
+  .imhr-game-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .imhr-game-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 5px;
+    padding: 7px 12px;
+    border-radius: 8px;
+    font-weight: 800;
+    font-size: 12px;
+    line-height: 1.1;
+    text-decoration: none !important;
+    cursor: pointer;
+    white-space: nowrap;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+  }
+  .imhr-game-btn:hover {
+    opacity: 0.92;
+  }
+  .imhr-game-btn-fs {
+    border: 1px solid #fcd34d;
+    background: #14b8a6;
+    color: #091920 !important;
+  }
+  .imhr-game-btn-link {
+    border: 1px solid rgba(252, 211, 77, 0.65);
+    background: #14365d;
+    color: #fcd34d !important;
+  }
+  .imhr-game-stage {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    background: #091920;
+    overflow: hidden;
+  }
+  .imhr-game-iframe {
+    display: block;
+    width: 100%;
+    height: 100%;
+    border: 0;
+    background: #091920;
+  }
+  @media (max-width: 1024px) {
+    .imhr-game-stage {
+      aspect-ratio: auto;
+      height: 70vh;
+      min-height: 500px;
+    }
+  }
+  @media (max-width: 640px) {
+    .imhr-game-header {
+      padding: 8px 10px;
+    }
+    .imhr-game-title {
+      font-size: 12.5px;
+    }
+    .imhr-game-btn {
+      padding: 6px 10px;
+      font-size: 11px;
+    }
+    .imhr-game-stage {
+      aspect-ratio: auto;
+      height: 78vh;
+      min-height: 480px;
+    }
+  }
+  .imhr-game-wrapper:fullscreen,
+  .imhr-game-wrapper:-webkit-full-screen {
+    width: 100vw;
+    max-width: none;
+    height: 100vh;
+    border-radius: 0;
+    border: 0;
+    display: flex;
+    flex-direction: column;
+  }
+  .imhr-game-wrapper:fullscreen .imhr-game-stage,
+  .imhr-game-wrapper:-webkit-full-screen .imhr-game-stage {
+    flex: 1 1 auto;
+    aspect-ratio: auto;
+    height: auto;
+    min-height: 0;
+  }
+</style>
+
+<div id="imhr-game-wrapper" class="imhr-game-wrapper">
+  <div class="imhr-game-header">
+    <div class="imhr-game-title-wrap">
+      <span class="imhr-game-dot"></span>
+      <span class="imhr-game-title">HR Career Quest — IMHR Academy</span>
     </div>
-    <button
-      id="imhr-fullscreen-btn"
-      type="button"
-      onclick="imhrToggleFullscreen()"
-      style="display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:8px;border:1px solid #fcd34d;background:#14b8a6;color:#091920;font-weight:800;font-size:12px;cursor:pointer;white-space:nowrap;transition:transform 0.15s ease;"
-    >
-      ⛶ Fullscreen
-    </button>
+    <div class="imhr-game-actions">
+      <button
+        id="imhr-fullscreen-btn"
+        type="button"
+        class="imhr-game-btn imhr-game-btn-fs"
+        onclick="imhrToggleFullscreen()"
+      >
+        ⛶ Fullscreen
+      </button>
+      <a
+        href="https://imhracademy.com/play-hr-quest/"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="imhr-game-btn imhr-game-btn-link"
+      >
+        Open Full Screen ↗
+      </a>
+    </div>
   </div>
 
-  <!-- Responsive Iframe -->
-  <iframe
-    id="imhr-game-iframe"
-    src="https://www.imhracademy.com/play-hr-quest/"
-    title="HR Career Quest — IMHR Academy"
-    loading="lazy"
-    allow="autoplay; fullscreen; gamepad; clipboard-write"
-    allowfullscreen
-    webkitallowfullscreen
-    mozallowfullscreen
-    style="display:block;width:100%;height:clamp(540px,82vh,840px);border:0;background:#091920;"
-  ></iframe>
+  <div class="imhr-game-stage">
+    <iframe
+      id="imhr-game-iframe"
+      class="imhr-game-iframe"
+      src="https://imhracademy.com/play-hr-quest/"
+      title="HR Career Quest — IMHR Academy"
+      allow="fullscreen; autoplay"
+      loading="eager"
+      allowfullscreen
+      webkitallowfullscreen
+      mozallowfullscreen
+    ></iframe>
+  </div>
 </div>
 
 <script>
-  function imhrToggleFullscreen() {
-    var wrapper = document.getElementById('imhr-game-wrapper');
-    var iframe = document.getElementById('imhr-game-iframe');
-    var btn = document.getElementById('imhr-fullscreen-btn');
-    if (!wrapper) return;
-
-    var fsEl =
-      document.fullscreenElement ||
-      document.webkitFullscreenElement ||
-      document.mozFullScreenElement;
-
-    if (!fsEl) {
-      var req =
-        wrapper.requestFullscreen ||
-        wrapper.webkitRequestFullscreen ||
-        wrapper.mozRequestFullScreen ||
-        (iframe && (iframe.requestFullscreen || iframe.webkitRequestFullscreen));
-      if (req) {
-        req.call(wrapper);
-      }
-    } else {
-      var exit =
-        document.exitFullscreen ||
-        document.webkitExitFullscreen ||
-        document.mozCancelFullScreen;
-      if (exit) {
-        exit.call(document);
-      }
-    }
-
-    setTimeout(function () {
-      var active =
+  (function () {
+    function updateFsLabel() {
+      var btn = document.getElementById('imhr-fullscreen-btn');
+      var active = !!(
         document.fullscreenElement ||
         document.webkitFullscreenElement ||
-        document.mozFullScreenElement;
+        document.mozFullScreenElement
+      );
       if (btn) {
         btn.textContent = active ? '✕ Exit Fullscreen' : '⛶ Fullscreen';
       }
-      if (iframe) {
-        iframe.style.height = active ? 'calc(100vh - 46px)' : 'clamp(540px,82vh,840px)';
-      }
-    }, 150);
-  }
-
-  document.addEventListener('fullscreenchange', function () {
-    var btn = document.getElementById('imhr-fullscreen-btn');
-    var iframe = document.getElementById('imhr-game-iframe');
-    var active = !!document.fullscreenElement;
-    if (btn) btn.textContent = active ? '✕ Exit Fullscreen' : '⛶ Fullscreen';
-    if (iframe) {
-      iframe.style.height = active ? 'calc(100vh - 46px)' : 'clamp(540px,82vh,840px)';
     }
-  });
+
+    window.imhrToggleFullscreen = function () {
+      var wrapper = document.getElementById('imhr-game-wrapper');
+      if (!wrapper) return;
+      var fsEl =
+        document.fullscreenElement ||
+        document.webkitFullscreenElement ||
+        document.mozFullScreenElement;
+
+      if (!fsEl) {
+        var req =
+          wrapper.requestFullscreen ||
+          wrapper.webkitRequestFullscreen ||
+          wrapper.mozRequestFullScreen;
+        if (req) req.call(wrapper);
+      } else {
+        var exit =
+          document.exitFullscreen ||
+          document.webkitExitFullscreen ||
+          document.mozCancelFullScreen;
+        if (exit) exit.call(document);
+      }
+    };
+
+    document.addEventListener('fullscreenchange', updateFsLabel);
+    document.addEventListener('webkitfullscreenchange', updateFsLabel);
+  })();
 </script>

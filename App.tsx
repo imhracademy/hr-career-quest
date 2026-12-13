@@ -1485,6 +1485,24 @@ export default function App() {
   const [scoreDeltas, setScoreDeltas] = useState<{id: number; amount: number}[]>(
     [],
   );
+  const scoreHudRef = useRef<HTMLDivElement | null>(null);
+  const [displayScore, setDisplayScore] = useState<number>(startScore);
+  const displayScoreRef = useRef<number>(startScore);
+  displayScoreRef.current = displayScore;
+  const [scorePillPulse, setScorePillPulse] = useState<'none' | 'gain' | 'loss'>(
+    'none',
+  );
+  const [flyingStars, setFlyingStars] = useState<
+    {
+      id: number;
+      sx: number;
+      sy: number;
+      tx: number;
+      ty: number;
+      delayMs: number;
+      launched: boolean;
+    }[]
+  >([]);
   const deltaIdRef = useRef(1);
 
   // --- LIVE ANNUAL CTC (LPA), SCALING PERKS & APPRAISAL LETTER STATE ---
@@ -3136,6 +3154,37 @@ export default function App() {
     [buildActiveWaveTaskTimers],
   );
 
+  // Smoothly roll displayed score up when points are deposited (after stars land) or snap on reset/deduction
+  useEffect(() => {
+    const target = gameState.score;
+    const startVal = displayScoreRef.current;
+    if (target === startVal) return;
+    if (target < startVal) {
+      setDisplayScore(target);
+      return;
+    }
+    let rafId = 0;
+    const delayTimer = window.setTimeout(() => {
+      const from = displayScoreRef.current;
+      const durationMs = 420;
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const progress = Math.min(1, (now - t0) / durationMs);
+        const eased = 1 - Math.pow(1 - progress, 3);
+        const val = Math.round(from + (target - from) * eased);
+        setDisplayScore(val);
+        if (progress < 1) {
+          rafId = requestAnimationFrame(step);
+        }
+      };
+      rafId = requestAnimationFrame(step);
+    }, 460);
+    return () => {
+      window.clearTimeout(delayTimer);
+      if (rafId) cancelAnimationFrame(rafId);
+    };
+  }, [gameState.score]);
+
   const pushScoreDelta = useCallback((amount: number) => {
     if (amount === 0) return;
     const id = deltaIdRef.current++;
@@ -3152,6 +3201,69 @@ export default function App() {
       p.x,
       p.y - getConfig('assetPlayerHeight') - 64,
     );
+
+    if (amount < 0) {
+      setScorePillPulse('loss');
+      window.setTimeout(() => {
+        setScorePillPulse((cur) => (cur === 'loss' ? 'none' : cur));
+      }, 550);
+      return;
+    }
+
+    // Spawn 5 glowing gold star particles flying from action area into Header Score pill
+    const targetRect = scoreHudRef.current?.getBoundingClientRect();
+    const tx = targetRect
+      ? targetRect.left + targetRect.width / 2
+      : window.innerWidth * 0.5;
+    const ty = targetRect ? targetRect.top + targetRect.height / 2 : 24;
+    const canvasRect = canvasContainerRef.current?.getBoundingClientRect();
+    const baseSx = canvasRect
+      ? canvasRect.left + canvasRect.width / 2
+      : window.innerWidth / 2;
+    const baseSy = canvasRect
+      ? canvasRect.top + canvasRect.height * 0.48
+      : window.innerHeight * 0.5;
+
+    const batchId = deltaIdRef.current++;
+    const offsets = [
+      {dx: -26, dy: 10},
+      {dx: -12, dy: -16},
+      {dx: 0, dy: 4},
+      {dx: 14, dy: -12},
+      {dx: 28, dy: 8},
+    ];
+    const newStars = offsets.map((off, idx) => ({
+      id: batchId * 10 + idx,
+      sx: baseSx + off.dx,
+      sy: baseSy + off.dy,
+      tx,
+      ty,
+      delayMs: idx * 45,
+      launched: false,
+    }));
+    const starIds = new Set(newStars.map((s) => s.id));
+    setFlyingStars((prev) => [...prev, ...newStars]);
+
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        setFlyingStars((prev) =>
+          prev.map((s) => (starIds.has(s.id) ? {...s, launched: true} : s)),
+        );
+      });
+    });
+
+    // When stars land in the Header Score pill: play coin chime + scale-pop + gold glow
+    window.setTimeout(() => {
+      gameAudio.playCoinCollect();
+      setScorePillPulse('gain');
+      window.setTimeout(() => {
+        setScorePillPulse((cur) => (cur === 'gain' ? 'none' : cur));
+      }, 360);
+    }, 500);
+
+    window.setTimeout(() => {
+      setFlyingStars((prev) => prev.filter((s) => !starIds.has(s.id)));
+    }, 860);
   }, [spawnFloatingWorldText]);
 
   const applyInstantKpiBoost = useCallback(
@@ -9308,12 +9420,19 @@ export default function App() {
 
             <div className="relative flex items-center">
               <div
+                ref={scoreHudRef}
                 title={`Live Career Score: ${gameState.score.toLocaleString()} pts`}
-                className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#14365d] border border-amber-400/75 text-[10px] min-[900px]:text-xs font-black whitespace-nowrap text-amber-300 tabular-nums shadow-sm"
+                className={`flex items-center gap-1 px-2 py-0.5 rounded-md border text-[10px] min-[900px]:text-xs font-black whitespace-nowrap tabular-nums transition-all duration-200 ${
+                  scorePillPulse === 'gain'
+                    ? 'scale-110 bg-amber-500/25 border-amber-300 text-amber-200 ring-2 ring-amber-300 shadow-[0_0_16px_rgba(252,211,77,0.85)]'
+                    : scorePillPulse === 'loss'
+                      ? 'scale-105 bg-rose-700 border-rose-300 text-white ring-2 ring-rose-400 animate-pulse'
+                      : 'bg-[#14365d] border-amber-400/75 text-amber-300 shadow-sm'
+                }`}
                 style={{fontFamily: THEME.displayFont}}>
-                <span>🏆 Score:</span>
+                <span>⭐ Score:</span>
                 <span className="text-white">
-                  {gameState.score.toLocaleString()}
+                  {displayScore.toLocaleString()}
                 </span>
               </div>
               {scoreDeltas.map((sd, idx) => (
@@ -11790,6 +11909,35 @@ export default function App() {
             </div>
           </div>
         </MenuOverlay>
+      )}
+
+      {/* =================================================================== */}
+      {/* FLYING GOLD STAR PARTICLES INTO HEADER SCORE PILL                   */}
+      {/* =================================================================== */}
+      {flyingStars.length > 0 && (
+        <div className="pointer-events-none fixed inset-0 z-[70] overflow-hidden">
+          {flyingStars.map((star) => (
+            <div
+              key={star.id}
+              style={{
+                position: 'fixed',
+                left: 0,
+                top: 0,
+                transform: star.launched
+                  ? `translate3d(${star.tx - 10}px, ${star.ty - 10}px, 0) scale(0.75)`
+                  : `translate3d(${star.sx - 10}px, ${star.sy - 10}px, 0) scale(1.35)`,
+                opacity: star.launched ? 0.15 : 1,
+                transitionProperty: 'transform, opacity',
+                transitionDuration: '540ms',
+                transitionTimingFunction: 'cubic-bezier(0.22, 1, 0.36, 1)',
+                transitionDelay: `${star.delayMs}ms`,
+                filter: 'drop-shadow(0 0 8px rgba(252, 211, 77, 0.95))',
+              }}
+              className="text-lg leading-none select-none">
+              ⭐
+            </div>
+          ))}
+        </div>
       )}
 
       {/* =================================================================== */}

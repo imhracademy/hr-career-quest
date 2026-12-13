@@ -1217,6 +1217,26 @@ class GameAudio {
     });
   }
 
+  /**
+   * Arcade-style dual-tone coin-collect chime (B5 -> E6) when stars land in the Header Score pill.
+   */
+  playCoinCollect() {
+    const b = this.begin();
+    if (!b) return;
+    this.blip(b, b.now, {
+      type: 'triangle',
+      freq: 987.77, // B5
+      dur: 0.075,
+      gain: 0.11,
+    });
+    this.blip(b, b.now + 0.065, {
+      type: 'sine',
+      freq: 1318.51, // E6
+      dur: 0.18,
+      gain: 0.13,
+    });
+  }
+
   playErrorBuzz() {
     const b = this.begin();
     if (!b) return;

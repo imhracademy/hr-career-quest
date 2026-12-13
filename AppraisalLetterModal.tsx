@@ -10,12 +10,14 @@ import {gameAudio, MenuOverlay} from './utils/helper';
 export interface AppraisalLetterModalProps {
   appraisal: AppraisalPackage;
   playerName?: string;
+  currentScore?: number;
   onAccept: () => void;
 }
 
 export default function AppraisalLetterModal({
   appraisal,
   playerName,
+  currentScore,
   onAccept,
 }: AppraisalLetterModalProps) {
   const [stampLanded, setStampLanded] = useState(false);
@@ -114,8 +116,11 @@ export default function AppraisalLetterModal({
                   : `Lv.${appraisal.toLevel} ${appraisal.toRankTitle}`}
               </span>
             </div>
-            <span className="text-[10.5px] font-bold text-teal-200">
-              +{appraisal.bonusPoints} pts
+            <span className="text-[10.5px] font-bold text-teal-200 tabular-nums">
+              +{appraisal.bonusPoints.toLocaleString()} pts
+              {typeof currentScore === 'number'
+                ? ` • Total: ${(currentScore + appraisal.bonusPoints).toLocaleString()}`
+                : ''}
             </span>
           </div>
 

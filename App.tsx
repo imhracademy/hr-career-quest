@@ -1482,6 +1482,9 @@ export default function App() {
   kpisRef.current = kpis;
 
   const [kpiDeltas, setKpiDeltas] = useState<KpiFloatingDelta[]>([]);
+  const [scoreDeltas, setScoreDeltas] = useState<{id: number; amount: number}[]>(
+    [],
+  );
   const deltaIdRef = useRef(1);
 
   // --- LIVE ANNUAL CTC (LPA), SCALING PERKS & APPRAISAL LETTER STATE ---
@@ -3133,6 +3136,24 @@ export default function App() {
     [buildActiveWaveTaskTimers],
   );
 
+  const pushScoreDelta = useCallback((amount: number) => {
+    if (amount === 0) return;
+    const id = deltaIdRef.current++;
+    setScoreDeltas((prev) => [...prev, {id, amount}]);
+    window.setTimeout(() => {
+      setScoreDeltas((prev) => prev.filter((item) => item.id !== id));
+    }, 1600);
+    const p = playerSimRef.current;
+    spawnFloatingWorldText(
+      amount > 0
+        ? `+${amount.toLocaleString()} pts`
+        : `${amount.toLocaleString()} pts`,
+      amount > 0 ? '#fde047' : '#ef4444',
+      p.x,
+      p.y - getConfig('assetPlayerHeight') - 64,
+    );
+  }, [spawnFloatingWorldText]);
+
   const applyInstantKpiBoost = useCallback(
     (delta: KpiDelta, pointsAwarded: number, useAccuracyLabel = false) => {
       const cushion = assistOnRef.current ? getConfig('assistKpiCushion') : 0;
@@ -3151,11 +3172,12 @@ export default function App() {
       kpisRef.current = nextK;
       pushKpiDeltas(adjusted);
       spawnFloatingKpiTexts(adjusted, undefined, undefined, useAccuracyLabel);
-      if (pointsAwarded > 0) {
+      if (pointsAwarded !== 0) {
         setGameState((prev) => ({
           ...prev,
-          score: prev.score + pointsAwarded,
+          score: Math.max(0, prev.score + pointsAwarded),
         }));
+        pushScoreDelta(pointsAwarded);
       }
       if (nextK.happiness <= 0 || nextK.budget <= 0 || nextK.trust <= 0) {
         let reason = 'Employee Happiness dropped to 0%.';
@@ -3279,9 +3301,14 @@ export default function App() {
       shakeTimerRef.current = 0.48;
       pushKpiDeltas(penalty);
       spawnFloatingKpiTexts(penalty);
+      setGameState((prev) => ({
+        ...prev,
+        score: Math.max(0, prev.score - 1000),
+      }));
+      pushScoreDelta(-1000);
       const p = playerSimRef.current;
       spawnFloatingWorldText(
-        '⏰ TIME UP! -10% Budget, -10% Happy, -10% Trust!',
+        '⏰ TIME UP! -10% All KPIs • -1,000 pts!',
         '#ef4444',
         p.x,
         p.y - getConfig('assetPlayerHeight') - 76,
@@ -3742,8 +3769,24 @@ export default function App() {
               trust: Math.min(0, task.rewardDelta.trust),
             }
           : task.rewardDelta;
+      // Official 10x Points Criteria:
+      // - Overdue Task Retry OR Wrong Popup Attempt: 0 pts
+      // - Popup Mini-Game (1st-try perfect, within timer): +1,500 (Easy) / +2,500 (Hard)
+      // - Normal Floor Task (completed on time): +1,000 (Easy) / +1,500 (Hard)
+      const isHardMode = difficultyRef.current === 'hard';
+      const isPopupMiniGameTask =
+        task.kind === 'station_task' ||
+        task.kind === 'exit_offboarding' ||
+        task.kind === 'sop_audit';
+      const base10xPoints = isPopupMiniGameTask
+        ? isHardMode
+          ? 2500
+          : 1500
+        : isHardMode
+          ? 1500
+          : 1000;
       const effectivePoints =
-        zeroRewardByMistake || wasOverdue ? 0 : pointsAwarded;
+        zeroRewardByMistake || wasOverdue ? 0 : base10xPoints;
 
       let latestKpis = applyInstantKpiBoost(
         effectiveDelta,
@@ -3900,13 +3943,9 @@ export default function App() {
           latestKpis.budget > thr &&
           latestKpis.trust > thr
         ) {
-          const avgKpiBonus = Math.round(
-            (latestKpis.happiness + latestKpis.budget + latestKpis.trust) / 3,
-          );
-          const finalBonusPts =
-            getConfig('promotionBonusPoints') * 2 + avgKpiBonus * 4;
+          const isHardMode = difficultyRef.current === 'hard';
           const onTimeStats = computeLevelOnTimeStats();
-          const pkg = calculateAppraisalPackage({
+          const previewPkg = calculateAppraisalPackage({
             currentLevel: TOTAL_LEVELS,
             prevCtc: annualCtcRef.current,
             happiness: latestKpis.happiness,
@@ -3919,11 +3958,24 @@ export default function App() {
             tasksOverdue: onTimeStats.tasksOverdue,
             totalLevelTasks: onTimeStats.totalLevelTasks,
             replacementName: 'Board of Directors',
-            bonusPoints: finalBonusPts,
+            bonusPoints: 0,
             isFinalChroBonus: true,
             difficultyMode: difficultyRef.current,
             currentLives: livesRef.current,
           });
+          const promoPts = isHardMode ? 5000 : 3000;
+          const zeroOverduePts =
+            onTimeStats.tasksOverdue === 0 ? (isHardMode ? 3000 : 1500) : 0;
+          const starPerfPts =
+            previewPkg.rating === 'Star Performer'
+              ? isHardMode
+                ? 4000
+                : 2000
+              : 0;
+          const chroVictoryPts = isHardMode ? 20000 : 10000;
+          const finalBonusPts =
+            promoPts + zeroOverduePts + starPerfPts + chroVictoryPts;
+          const pkg = {...previewPkg, bonusPoints: finalBonusPts};
           setPolicyTipOpen(false);
           setIsBuildingMapOpen(false);
           setIsChecklistOpen(false);
@@ -3964,16 +4016,10 @@ export default function App() {
       return;
     }
 
-    const avgKpiBonus = Math.round(
-      (curK.happiness + curK.budget + curK.trust) / 3,
-    );
+    const isHardMode = difficultyRef.current === 'hard';
     const isFinalChroBonus = levelNum >= TOTAL_LEVELS;
-    const promoBonus = isFinalChroBonus
-      ? getConfig('promotionBonusPoints') * 2 + avgKpiBonus * 4
-      : getConfig('promotionBonusPoints') + avgKpiBonus * 2;
-
     const onTimeStats = computeLevelOnTimeStats();
-    const pkg = calculateAppraisalPackage({
+    const previewPkg = calculateAppraisalPackage({
       currentLevel: levelNum,
       prevCtc: annualCtcRef.current,
       happiness: curK.happiness,
@@ -3986,11 +4032,20 @@ export default function App() {
       tasksOverdue: onTimeStats.tasksOverdue,
       totalLevelTasks: onTimeStats.totalLevelTasks,
       replacementName: lastReplacementName || 'Your Successor',
-      bonusPoints: promoBonus,
+      bonusPoints: 0,
       isFinalChroBonus,
       difficultyMode: difficultyRef.current,
       currentLives: livesRef.current,
     });
+    const promoPts = isHardMode ? 5000 : 3000;
+    const zeroOverduePts =
+      onTimeStats.tasksOverdue === 0 ? (isHardMode ? 3000 : 1500) : 0;
+    const starPerfPts =
+      previewPkg.rating === 'Star Performer' ? (isHardMode ? 4000 : 2000) : 0;
+    const chroVictoryPts = isFinalChroBonus ? (isHardMode ? 20000 : 10000) : 0;
+    const promoBonus =
+      promoPts + zeroOverduePts + starPerfPts + chroVictoryPts;
+    const pkg = {...previewPkg, bonusPoints: promoBonus};
 
     gameAudio.playConfirmSelect();
     setPolicyTipOpen(false);
@@ -4024,6 +4079,7 @@ export default function App() {
         score: prev.score + pkg.bonusPoints,
         status: 'VICTORY',
       }));
+      pushScoreDelta(pkg.bonusPoints);
       return;
     }
 
@@ -4042,6 +4098,7 @@ export default function App() {
       score: prev.score + pkg.bonusPoints,
       level: pkg.toLevel,
     }));
+    pushScoreDelta(pkg.bonusPoints);
 
     // Preserve deskRoster permanently so your hired replacement & all hires stay seated forever!
     setupLevelFloor(pkg.toLevel, 'hr');
@@ -5880,7 +5937,8 @@ export default function App() {
         facilityNextSpawnRef.current =
           48 + (facilityRotationRef.current % 3) * 5;
         setEscalationsSolved((c) => c + 1);
-        applyInstantKpiBoost({happiness: 4, budget: 0, trust: 3}, 120);
+        const alertPts = difficultyRef.current === 'hard' ? 1200 : 800;
+        applyInstantKpiBoost({happiness: 4, budget: 0, trust: 3}, alertPts);
         spawnFloatingWorldText(
           `✓ ${fac?.shortTitle ?? 'Facility'} Fixed!`,
           '#34d399',
@@ -5941,7 +5999,8 @@ export default function App() {
               p.y - getConfig('assetPlayerHeight') - 46,
             );
           } else if (result.withinBudget) {
-            applyInstantKpiBoost({happiness: 0, budget: 6, trust: 6}, 180);
+            const alertPts = difficultyRef.current === 'hard' ? 1200 : 800;
+            applyInstantKpiBoost({happiness: 0, budget: 6, trust: 6}, alertPts);
             spawnFloatingWorldText(
               `★ ${esc.candidateName} Hired (${result.offerLpa?.toFixed(1)} LPA)!`,
               '#34d399',
@@ -5953,9 +6012,10 @@ export default function App() {
             );
           } else {
             const overPenalty = difficultyRef.current === 'hard' ? -12 : -4;
+            const alertPts = difficultyRef.current === 'hard' ? 1200 : 800;
             applyInstantKpiBoost(
               {happiness: 0, budget: overPenalty, trust: 4},
-              120,
+              alertPts,
             );
             spawnFloatingWorldText(
               `Hired Over Budget (${overPenalty}% Budget)`,
@@ -6003,7 +6063,8 @@ export default function App() {
           );
           return;
         }
-        applyInstantKpiBoost({happiness: 0, budget: 4, trust: 6}, 160, true);
+        const alertPts = difficultyRef.current === 'hard' ? 1200 : 800;
+        applyInstantKpiBoost({happiness: 0, budget: 4, trust: 6}, alertPts, true);
         spawnFloatingWorldText(
           `✓ Coaching Complete: ${esc?.employeeName ?? 'Employee'}!`,
           '#34d399',
@@ -6043,7 +6104,8 @@ export default function App() {
           );
           return;
         }
-        applyInstantKpiBoost({happiness: 6, budget: 0, trust: 5}, 160);
+        const alertPts = difficultyRef.current === 'hard' ? 1200 : 800;
+        applyInstantKpiBoost({happiness: 6, budget: 0, trust: 5}, alertPts);
         spawnFloatingWorldText(
           `✓ Respect Mediation Resolved (${cmp?.employeeName ?? 'Staff'})!`,
           '#34d399',
@@ -6080,7 +6142,8 @@ export default function App() {
           );
           return;
         }
-        applyInstantKpiBoost({happiness: 6, budget: 4, trust: 0}, 150, true);
+        const alertPts = difficultyRef.current === 'hard' ? 1200 : 800;
+        applyInstantKpiBoost({happiness: 6, budget: 4, trust: 0}, alertPts, true);
         spawnFloatingWorldText(
           `✓ Benefit Slip Approved (${cmp?.ticketRef ?? 'Ticket'})!`,
           '#34d399',
@@ -9242,6 +9305,32 @@ export default function App() {
                 {globalHeadcount.occupied}/{globalHeadcount.total}
               </span>
             </div>
+
+            <div className="relative flex items-center">
+              <div
+                title={`Live Career Score: ${gameState.score.toLocaleString()} pts`}
+                className="flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#14365d] border border-amber-400/75 text-[10px] min-[900px]:text-xs font-black whitespace-nowrap text-amber-300 tabular-nums shadow-sm"
+                style={{fontFamily: THEME.displayFont}}>
+                <span>🏆 Score:</span>
+                <span className="text-white">
+                  {gameState.score.toLocaleString()}
+                </span>
+              </div>
+              {scoreDeltas.map((sd, idx) => (
+                <span
+                  key={sd.id}
+                  style={{top: `${24 + idx * 18}px`}}
+                  className={`pointer-events-none absolute left-1/2 -translate-x-1/2 z-30 px-2 py-0.5 rounded-full text-[10px] font-black whitespace-nowrap shadow-md border animate-bounce ${
+                    sd.amount > 0
+                      ? 'bg-emerald-700 border-amber-300 text-amber-200'
+                      : 'bg-rose-700 border-rose-300 text-white'
+                  }`}>
+                  {sd.amount > 0
+                    ? `+${sd.amount.toLocaleString()} pts`
+                    : `${sd.amount.toLocaleString()} pts`}
+                </span>
+              ))}
+            </div>
           </div>
 
           {/* Tappable HUD Controls (Minimum 38px tap targets!) */}
@@ -10971,6 +11060,7 @@ export default function App() {
           <AppraisalLetterModal
             appraisal={pendingAppraisal}
             playerName={playerName.trim()}
+            currentScore={gameState.score}
             onAccept={handleAcceptAppraisalLetter}
           />
         )}
@@ -11048,9 +11138,14 @@ export default function App() {
           <div className="w-[95vw] sm:w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain flex flex-col items-center bg-[#102a36] text-white border-2 border-teal-500/60 rounded-2xl p-4 sm:p-5 [@media(max-height:450px)]:p-3 gap-3 [@media(max-height:450px)]:gap-1.5 shadow-2xl">
             <div className="w-full flex items-center justify-between gap-2 border-b border-teal-500/30 pb-2">
               <ImhrLogo size="md" showText={true} variant="dark" />
-              <span className="px-2 py-0.5 rounded-full bg-[#14365d] border border-amber-300/60 text-amber-300 text-[10px] font-black uppercase tracking-wider">
-                Pause Menu
-              </span>
+              <div className="flex flex-col items-end gap-0.5">
+                <span className="px-2 py-0.5 rounded-full bg-[#14365d] border border-amber-300/60 text-amber-300 text-[10px] font-black uppercase tracking-wider">
+                  Pause Menu
+                </span>
+                <span className="text-[11px] font-black text-amber-300 tabular-nums">
+                  🏆 Score: {gameState.score.toLocaleString()}
+                </span>
+              </div>
             </div>
             <h2
               className="text-2xl sm:text-3xl [@media(max-height:450px)]:text-xl font-extrabold text-amber-300 tracking-tight"
@@ -11406,7 +11501,7 @@ export default function App() {
                   <span
                     className="text-base sm:text-lg font-black text-amber-300 tabular-nums"
                     style={{fontFamily: THEME.displayFont}}>
-                    {gameState.score}
+                    {gameState.score.toLocaleString()}
                   </span>
                 </div>
               </div>
@@ -11472,7 +11567,7 @@ export default function App() {
                 CTC: {annualCtc.toFixed(1)} LPA
               </span>
               <span>Hires: {totalHiresSeated}</span>
-              <span>Score: {gameState.score}</span>
+              <span>Score: {gameState.score.toLocaleString()}</span>
             </div>
             <div className="w-full grid grid-cols-1 [@media(max-height:450px)]:grid-cols-2 gap-2">
               <button
@@ -11626,7 +11721,7 @@ export default function App() {
                 <div
                   className="text-base sm:text-lg font-extrabold text-amber-300"
                   style={{fontFamily: THEME.displayFont}}>
-                  {gameState.score}
+                  {gameState.score.toLocaleString()}
                 </div>
               </div>
             </div>

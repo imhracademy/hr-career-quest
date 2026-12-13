@@ -40,18 +40,18 @@ interface StoredLocalRow {
 }
 
 const SEEDED_SAMPLE_PLAYERS: StoredLocalRow[] = [
-  {playerId: 'seed_01', name: 'Ananya Deshmukh', gender: 'female', score: 18450, peakLevel: 10, mode: 'hard', updatedAt: 1700000100},
-  {playerId: 'seed_02', name: 'Rohan Malhotra', gender: 'male', score: 16900, peakLevel: 10, mode: 'hard', updatedAt: 1700000200},
-  {playerId: 'seed_03', name: 'Priya Nair', gender: 'female', score: 15250, peakLevel: 10, mode: 'easy', updatedAt: 1700000300},
-  {playerId: 'seed_04', name: 'Vikramaditya Sen', gender: 'male', score: 14100, peakLevel: 9, mode: 'hard', updatedAt: 1700000400},
-  {playerId: 'seed_05', name: 'Meera Krishnan', gender: 'female', score: 12850, peakLevel: 9, mode: 'hard', updatedAt: 1700000500},
-  {playerId: 'seed_06', name: 'Arjun Kapoor', gender: 'male', score: 11400, peakLevel: 8, mode: 'easy', updatedAt: 1700000600},
-  {playerId: 'seed_07', name: 'Sneha Kulkarni', gender: 'female', score: 9950, peakLevel: 7, mode: 'hard', updatedAt: 1700000700},
-  {playerId: 'seed_08', name: 'Kabir Chatterjee', gender: 'male', score: 8600, peakLevel: 6, mode: 'easy', updatedAt: 1700000800},
-  {playerId: 'seed_09', name: 'Divya Iyer', gender: 'female', score: 7250, peakLevel: 5, mode: 'hard', updatedAt: 1700000900},
-  {playerId: 'seed_10', name: 'Siddharth Joshi', gender: 'male', score: 5900, peakLevel: 4, mode: 'easy', updatedAt: 1700001000},
-  {playerId: 'seed_11', name: 'Neha Verma', gender: 'female', score: 4150, peakLevel: 3, mode: 'easy', updatedAt: 1700001100},
-  {playerId: 'seed_12', name: 'Karan Mehta', gender: 'male', score: 2600, peakLevel: 2, mode: 'easy', updatedAt: 1700001200},
+  {playerId: 'seed_01', name: 'Ananya Deshmukh', gender: 'female', score: 184500, peakLevel: 10, mode: 'hard', updatedAt: 1700000100},
+  {playerId: 'seed_02', name: 'Rohan Malhotra', gender: 'male', score: 169000, peakLevel: 10, mode: 'hard', updatedAt: 1700000200},
+  {playerId: 'seed_03', name: 'Priya Nair', gender: 'female', score: 152500, peakLevel: 10, mode: 'easy', updatedAt: 1700000300},
+  {playerId: 'seed_04', name: 'Vikramaditya Sen', gender: 'male', score: 141000, peakLevel: 9, mode: 'hard', updatedAt: 1700000400},
+  {playerId: 'seed_05', name: 'Meera Krishnan', gender: 'female', score: 128500, peakLevel: 9, mode: 'hard', updatedAt: 1700000500},
+  {playerId: 'seed_06', name: 'Arjun Kapoor', gender: 'male', score: 114000, peakLevel: 8, mode: 'easy', updatedAt: 1700000600},
+  {playerId: 'seed_07', name: 'Sneha Kulkarni', gender: 'female', score: 99500, peakLevel: 7, mode: 'hard', updatedAt: 1700000700},
+  {playerId: 'seed_08', name: 'Kabir Chatterjee', gender: 'male', score: 86000, peakLevel: 6, mode: 'easy', updatedAt: 1700000800},
+  {playerId: 'seed_09', name: 'Divya Iyer', gender: 'female', score: 72500, peakLevel: 5, mode: 'hard', updatedAt: 1700000900},
+  {playerId: 'seed_10', name: 'Siddharth Joshi', gender: 'male', score: 59000, peakLevel: 4, mode: 'easy', updatedAt: 1700001000},
+  {playerId: 'seed_11', name: 'Neha Verma', gender: 'female', score: 41500, peakLevel: 3, mode: 'easy', updatedAt: 1700001100},
+  {playerId: 'seed_12', name: 'Karan Mehta', gender: 'male', score: 26000, peakLevel: 2, mode: 'easy', updatedAt: 1700001200},
 ];
 
 export function getOrCreatePlayerId(): string {

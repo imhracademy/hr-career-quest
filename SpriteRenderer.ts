@@ -81,12 +81,19 @@ export class SpriteRenderer {
       return;
     }
 
-    const srcFrameW = isCanvas
-      ? Math.max(1, Math.floor(img.width / Math.max(1, config.totalFrames)))
-      : config.frameWidth;
-    const srcFrameH = isCanvas ? Math.max(1, img.height) : config.frameHeight;
+    const actualW = isCanvas
+      ? (img as HTMLCanvasElement).width
+      : (img as HTMLImageElement).naturalWidth;
+    const actualH = isCanvas
+      ? (img as HTMLCanvasElement).height
+      : (img as HTMLImageElement).naturalHeight;
+    const srcFrameW = Math.max(
+      1,
+      Math.floor(actualW / Math.max(1, config.totalFrames)),
+    );
+    const srcFrameH = Math.max(1, actualH);
 
-    const framesPerRow = Math.max(1, Math.floor(img.width / srcFrameW));
+    const framesPerRow = Math.max(1, Math.floor(actualW / srcFrameW));
     const sourceX = (state.currentFrame % framesPerRow) * srcFrameW;
     const sourceY = Math.floor(state.currentFrame / framesPerRow) * srcFrameH;
 

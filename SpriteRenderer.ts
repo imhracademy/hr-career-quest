@@ -69,11 +69,22 @@ export class SpriteRenderer {
     const isCanvas =
       typeof HTMLCanvasElement !== 'undefined' &&
       img instanceof HTMLCanvasElement;
-    const ready = !img
-      ? false
-      : isCanvas
-        ? img.width > 0 && img.height > 0
-        : 'complete' in img && img.complete && img.naturalWidth > 0;
+    const imgW = isCanvas
+      ? (img as HTMLCanvasElement).width
+      : img && 'naturalWidth' in img
+        ? (img as HTMLImageElement).naturalWidth
+        : 0;
+    const imgH = isCanvas
+      ? (img as HTMLCanvasElement).height
+      : img && 'naturalHeight' in img
+        ? (img as HTMLImageElement).naturalHeight
+        : 0;
+    const ready = Boolean(
+      img &&
+        imgW > 0 &&
+        imgH > 0 &&
+        (isCanvas || ('complete' in img && (img as HTMLImageElement).complete)),
+    );
 
     if (!img || !ready) {
       ctx.fillStyle = '#14967f';
@@ -81,21 +92,24 @@ export class SpriteRenderer {
       return;
     }
 
-    const actualW = isCanvas
-      ? (img as HTMLCanvasElement).width
-      : (img as HTMLImageElement).naturalWidth;
-    const actualH = isCanvas
-      ? (img as HTMLCanvasElement).height
-      : (img as HTMLImageElement).naturalHeight;
-    const srcFrameW = Math.max(
-      1,
-      Math.floor(actualW / Math.max(1, config.totalFrames)),
-    );
-    const srcFrameH = Math.max(1, actualH);
+    const totalFrames = Math.max(1, config.totalFrames);
+    const frameIndex =
+      ((Math.floor(state.currentFrame) % totalFrames) + totalFrames) %
+      totalFrames;
 
-    const framesPerRow = Math.max(1, Math.floor(actualW / srcFrameW));
-    const sourceX = (state.currentFrame % framesPerRow) * srcFrameW;
-    const sourceY = Math.floor(state.currentFrame / framesPerRow) * srcFrameH;
+    // Dynamically detect 1-row horizontal strip vs. 2D grid from actual image dimensions
+    const isHorizontalStrip = imgW > imgH * 2;
+    const cols = isHorizontalStrip
+      ? totalFrames
+      : Math.max(1, Math.round(Math.sqrt(totalFrames)));
+    const rows = isHorizontalStrip
+      ? 1
+      : Math.max(1, Math.ceil(totalFrames / cols));
+
+    const srcFrameW = imgW / cols;
+    const srcFrameH = imgH / rows;
+    const sourceX = (frameIndex % cols) * srcFrameW;
+    const sourceY = Math.min(rows - 1, Math.floor(frameIndex / cols)) * srcFrameH;
 
     ctx.drawImage(
       img,

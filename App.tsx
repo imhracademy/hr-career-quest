@@ -9100,7 +9100,7 @@ export default function App() {
 
   const isMusicPlaying =
     assetsReady &&
-    !['GAME_OVER', 'VICTORY'].includes(gameState.status) &&
+    gameState.status === 'PLAYING' &&
     !isGameMenuOpen;
 
   const startBtnRef = useAutoFocus<HTMLButtonElement>(

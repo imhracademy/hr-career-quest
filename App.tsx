@@ -11,9 +11,11 @@ import {
   Menu,
   Play,
   RotateCw,
+  Save,
   Shield,
   Sparkles,
   Star,
+  Trash2,
   Trophy,
   User,
   Volume2,
@@ -44,6 +46,12 @@ import AppraisalLetterModal from './AppraisalLetterModal';
 import BuildingMapModal, {DeptHeadcountInfo} from './BuildingMapModal';
 import ImhrLogo from './ImhrLogo';
 import LeaderboardModal from './LeaderboardModal';
+import {
+  clearCareerSnapshot,
+  loadCareerSnapshot,
+  saveCareerSnapshot,
+  SavedCareerSnapshot,
+} from './utils/saveGame';
 import {
   fetchLeaderboard,
   LeaderboardResponse,
@@ -1503,6 +1511,10 @@ export default function App() {
       launched: boolean;
     }[]
   >([]);
+  const [savedCareer, setSavedCareer] = useState<SavedCareerSnapshot | null>(() =>
+    loadCareerSnapshot(),
+  );
+  const [saveToastMsg, setSaveToastMsg] = useState<string | null>(null);
   const deltaIdRef = useRef(1);
 
   // --- LIVE ANNUAL CTC (LPA), SCALING PERKS & APPRAISAL LETTER STATE ---
@@ -2971,6 +2983,199 @@ export default function App() {
     },
     [sdk, setupLevelFloor],
   );
+
+  const persistCurrentCareer = useCallback(
+    (showToast = false) => {
+      if (gameStateRef.current.status !== 'PLAYING') return;
+      const cleanName =
+        playerName.trim().replace(/\s+/g, ' ').slice(0, 30) || 'HR Leader';
+      const snap: SavedCareerSnapshot = {
+        version: 1,
+        savedAt: Date.now(),
+        playerName: cleanName,
+        playerGender: playerGenderRef.current,
+        level: gameStateRef.current.level,
+        score: gameStateRef.current.score,
+        levelStartScore: levelStartScoreRef.current,
+        annualCtc: annualCtcRef.current,
+        levelStartCtc: levelStartCtcRef.current,
+        difficulty: difficultyRef.current,
+        careerMode: careerModeRef.current,
+        lives: livesRef.current,
+        kpis: {...kpisRef.current},
+        currentRoom: currentRoomRef.current,
+        playerPos: {
+          x: playerSimRef.current.x,
+          y: playerSimRef.current.y,
+          facingRight: playerSimRef.current.facingRight,
+        },
+        masterTimerSec: masterTimerRef.current,
+        masterTimerMaxSec: masterTimerMaxRef.current,
+        taskRuntime: taskRuntimeRef.current,
+        taskTimers: {...taskTimersRef.current},
+        challengeState: challengeRef.current,
+        deskRoster: {...deskRosterRef.current},
+        unlockedBenefits: [...unlockedBenefits],
+        totalHiresSeated,
+        escalationsSolved,
+        careerTasksOnTime,
+        careerTasksTotal,
+        challengesClearedCount,
+        coffeeUsedThisLevel: coffeeUsedRef.current,
+        miniGameMistakeMap: {...miniGameMistakeMapRef.current},
+      };
+      if (saveCareerSnapshot(snap)) {
+        setSavedCareer(snap);
+        if (showToast) {
+          setSaveToastMsg(`✓ Progress Saved (Lv.${snap.level})`);
+          window.setTimeout(() => setSaveToastMsg(null), 2400);
+        }
+      }
+    },
+    [
+      playerName,
+      unlockedBenefits,
+      totalHiresSeated,
+      escalationsSolved,
+      careerTasksOnTime,
+      careerTasksTotal,
+      challengesClearedCount,
+    ],
+  );
+
+  // Auto-save on level, room, task progress, or pause menu open; clear save on VICTORY/GAME_OVER
+  useEffect(() => {
+    if (gameState.status === 'PLAYING') {
+      persistCurrentCareer(false);
+    } else if (
+      gameState.status === 'VICTORY' ||
+      gameState.status === 'GAME_OVER'
+    ) {
+      clearCareerSnapshot();
+      setSavedCareer(null);
+    }
+  }, [
+    gameState.status,
+    gameState.level,
+    currentRoom,
+    taskRuntime.completedIds.length,
+    isGameMenuOpen,
+    persistCurrentCareer,
+  ]);
+
+  const resumeSavedCareer = useCallback(() => {
+    const snap = loadCareerSnapshot() ?? savedCareer;
+    if (!snap) return;
+
+    const cleanName = snap.playerName?.trim() || playerName.trim() || 'HR Leader';
+    setPlayerName(cleanName);
+    setPlayerGender(snap.playerGender === 'female' ? 'female' : 'male');
+    playerGenderRef.current = snap.playerGender === 'female' ? 'female' : 'male';
+    savePlayerProfile(cleanName, playerGenderRef.current);
+    setProfileError(null);
+
+    difficultyRef.current = snap.difficulty === 'hard' ? 'hard' : 'easy';
+    setDifficulty(difficultyRef.current);
+    careerModeRef.current =
+      snap.careerMode === 'fast_track' ? 'fast_track' : 'standard';
+    setCareerMode(careerModeRef.current);
+
+    livesRef.current = snap.lives ?? 3;
+    setLives(livesRef.current);
+    hardModeLivesInitializedRef.current = difficultyRef.current === 'hard';
+
+    levelStartScoreRef.current = snap.levelStartScore ?? snap.score;
+    levelStartCtcRef.current = snap.levelStartCtc ?? snap.annualCtc;
+    annualCtcRef.current = snap.annualCtc;
+    setAnnualCtc(snap.annualCtc);
+
+    kpisRef.current = snap.kpis;
+    setKpis(snap.kpis);
+    setKpiDeltas([]);
+
+    setUnlockedBenefits(snap.unlockedBenefits ?? []);
+    setTotalHiresSeated(snap.totalHiresSeated ?? 0);
+    setEscalationsSolved(snap.escalationsSolved ?? 0);
+    setCareerTasksOnTime(snap.careerTasksOnTime ?? 0);
+    setCareerTasksTotal(snap.careerTasksTotal ?? 0);
+    setChallengesClearedCount(snap.challengesClearedCount ?? 0);
+    coffeeUsedRef.current = Boolean(snap.coffeeUsedThisLevel);
+    setCoffeeUsedThisLevel(Boolean(snap.coffeeUsedThisLevel));
+    miniGameMistakeMapRef.current = snap.miniGameMistakeMap ?? {};
+    setMiniGameMistakeMap(miniGameMistakeMapRef.current);
+
+    deskRosterRef.current = snap.deskRoster;
+    setDeskRoster(snap.deskRoster);
+
+    const restoredRoom = (snap.currentRoom as RoomId) || 'hr';
+    currentRoomRef.current = restoredRoom;
+    setCurrentRoom(restoredRoom);
+
+    const restoredLevel = Math.min(Math.max(1, snap.level), TOTAL_LEVELS);
+    const restoredWave: 1 | 2 = snap.taskRuntime?.wave === 2 ? 2 : 1;
+    const syncedTasks = hydrateTasksWithRegistry(
+      getTasksForLevel(restoredLevel, careerModeRef.current),
+      snap.taskRuntime?.completedIds ?? [],
+      restoredWave,
+      characterRegistryRef.current,
+    );
+    levelTasksRef.current = syncedTasks;
+    setLevelTasks(syncedTasks);
+
+    taskRuntimeRef.current = snap.taskRuntime;
+    setTaskRuntime(snap.taskRuntime);
+    taskTimersRef.current = snap.taskTimers ?? {};
+    setTaskTimers(taskTimersRef.current);
+    challengeRef.current = snap.challengeState;
+    setChallengeState(snap.challengeState);
+
+    masterTimerRef.current = snap.masterTimerSec ?? 180;
+    masterTimerMaxRef.current = snap.masterTimerMaxSec ?? 180;
+    setMasterTimerSec(masterTimerRef.current);
+    setMasterTimerMaxSec(masterTimerMaxRef.current);
+    masterTimerInitializedLevelRef.current = restoredLevel;
+
+    const layout = getRoomLayout(restoredRoom, restoredLevel);
+    const tier = getPlayerWardrobeTier(restoredLevel);
+    const gPrefix = playerGenderRef.current === 'female' ? 'female_' : '';
+    playerSimRef.current = {
+      x: snap.playerPos?.x ?? layout.defaultSpawn.x,
+      y: snap.playerPos?.y ?? layout.defaultSpawn.y,
+      vx: 0,
+      vy: 0,
+      facingRight: snap.playerPos?.facingRight ?? true,
+      stepTimer: 0,
+      walkStuckTimer: 0,
+      walkTarget: null,
+      anim: {currentAction: `${gPrefix}${tier}_idle`, currentFrame: 0, timer: 0},
+    };
+    const camZoom = cameraZoomMode === '0.75x' ? 0.75 : 1.0;
+    cameraRef.current = {
+      x: playerSimRef.current.x,
+      y: playerSimRef.current.y,
+      zoom: camZoom,
+      targetZoom: camZoom,
+    };
+
+    rebuildRoomNpcs(
+      restoredRoom,
+      restoredLevel,
+      snap.taskRuntime,
+      careerModeRef.current,
+    );
+
+    setDisplayScore(snap.score);
+    displayScoreRef.current = snap.score;
+    setPendingAppraisal(null);
+    setIsGameMenuOpen(false);
+    setActiveStation(null);
+    gameAudio.playConfirmSelect();
+    setGameState({
+      status: 'PLAYING',
+      score: snap.score,
+      level: restoredLevel,
+    });
+  }, [savedCareer, playerName, cameraZoomMode, rebuildRoomNpcs]);
 
   const initGame = useCallback(() => {
     const cleanName = playerName.trim().replace(/\s+/g, ' ');
@@ -10991,6 +11196,37 @@ export default function App() {
             </div>
 
             <div className="w-full grid grid-cols-1 [@media(max-height:450px)]:grid-cols-2 gap-1.5">
+              {savedCareer && (
+                <div className="w-full flex items-stretch gap-1.5">
+                  <button
+                    type="button"
+                    onClick={resumeSavedCareer}
+                    className="flex-1 min-h-[42px] px-3 py-1.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm shadow-lg border-2 border-[#14365d] transition-colors flex items-center justify-between gap-2">
+                    <span className="flex items-center gap-1.5 truncate">
+                      <Play className="w-4 h-4 fill-current shrink-0" />
+                      <span className="truncate">
+                        Continue Lv.{savedCareer.level}{' '}
+                        {getLevelConfig(savedCareer.level).shortTitle}
+                      </span>
+                    </span>
+                    <span className="text-[10.5px] font-black bg-[#14365d] text-amber-300 px-2 py-0.5 rounded-md tabular-nums shrink-0">
+                      ⭐ {savedCareer.score.toLocaleString()}
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    title="Delete Saved Career"
+                    aria-label="Delete Saved Career"
+                    onClick={() => {
+                      gameAudio.playCrispClick();
+                      clearCareerSnapshot();
+                      setSavedCareer(null);
+                    }}
+                    className="px-2.5 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 border border-rose-300 flex items-center justify-center shrink-0">
+                    <Trash2 className="w-4 h-4" />
+                  </button>
+                </div>
+              )}
               <button
                 ref={startBtnRef}
                 type="button"
@@ -10998,7 +11234,7 @@ export default function App() {
                 data-testid="start-button"
                 className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-[#14967f] hover:bg-[#0f7d6a] text-white font-extrabold text-sm sm:text-base shadow-lg transition-colors flex items-center justify-center gap-2">
                 <Play className="w-4 h-4 fill-current" />
-                <span>START HR CAREER</span>
+                <span>{savedCareer ? 'START NEW CAREER' : 'START HR CAREER'}</span>
               </button>
               <div className="w-full grid grid-cols-2 gap-1.5">
                 <button
@@ -11272,17 +11508,29 @@ export default function App() {
               Game Menu
             </h2>
 
-            <button
-              ref={resumeBtnRef}
-              type="button"
-              onClick={() => {
-                gameAudio.playCrispClick();
-                setIsGameMenuOpen(false);
-              }}
-              className="w-full min-h-[48px] px-4 py-2.5 [@media(max-height:450px)]:py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-base sm:text-lg [@media(max-height:450px)]:text-sm shadow-lg flex items-center justify-center gap-2">
-              <Play className="w-5 h-5 fill-current" />
-              <span>Resume</span>
-            </button>
+            <div className="w-full grid grid-cols-2 gap-2">
+              <button
+                ref={resumeBtnRef}
+                type="button"
+                onClick={() => {
+                  gameAudio.playCrispClick();
+                  setIsGameMenuOpen(false);
+                }}
+                className="min-h-[46px] px-3 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-1.5">
+                <Play className="w-4 h-4 fill-current shrink-0" />
+                <span>Resume</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  gameAudio.playConfirmSelect();
+                  persistCurrentCareer(true);
+                }}
+                className="min-h-[46px] px-3 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-extrabold text-sm sm:text-base shadow-lg border border-emerald-400/60 flex items-center justify-center gap-1.5">
+                <Save className="w-4 h-4 shrink-0" />
+                <span>{saveToastMsg ? '✓ Saved!' : 'Save Game'}</span>
+              </button>
+            </div>
 
             <div className="w-full grid grid-cols-2 gap-2 [@media(max-height:450px)]:gap-1.5">
               <button

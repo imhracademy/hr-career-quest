@@ -56,16 +56,16 @@ export default function AppraisalLetterModal({
       zIndex={46}
       layout="fill"
       backdropClassName="bg-[#061c18]/85 backdrop-blur-sm">
-      <div className="min-h-full w-full flex flex-col items-center p-2 sm:p-4">
-        <div className="m-auto w-[95vw] sm:w-full max-w-lg max-h-[90dvh] overflow-y-auto overscroll-contain flex flex-col bg-[#fdfaf2] text-[#12222c] border-4 border-[#14967f] rounded-2xl p-3.5 sm:p-5 [@media(max-height:450px)]:p-2.5 gap-2.5 [@media(max-height:450px)]:gap-1.5 shadow-2xl relative">
+      <div className="min-h-full w-full flex flex-col items-center p-1.5 sm:p-3">
+        <div className="m-auto w-[96vw] sm:w-full max-w-xl max-h-[94dvh] overflow-y-auto overscroll-contain flex flex-col bg-[#fdfaf2] text-[#12222c] border-4 border-[#14967f] rounded-2xl p-3 sm:p-4 [@media(max-height:450px)]:p-2 gap-1.5 sm:gap-2 [@media(max-height:450px)]:gap-1 shadow-2xl relative">
           {/* Corporate Letterhead Top Bar */}
-          <div className="relative flex flex-col gap-1 border-b-2 border-[#d8cbb0] pb-2.5 [@media(max-height:450px)]:pb-1.5">
-            <div className="flex items-center justify-between gap-2 text-[10px] font-extrabold uppercase tracking-wider text-[#4c6270]">
+          <div className="relative flex flex-col gap-0.5 border-b-2 border-[#d8cbb0] pb-1.5 [@media(max-height:450px)]:pb-1">
+            <div className="flex items-center justify-between gap-2 text-[9.5px] sm:text-[10px] font-extrabold uppercase tracking-wider text-[#4c6270]">
               <span className="flex items-center gap-1.5">
                 <ImhrLogo size="sm" showText={false} />
                 <span>IMHR ACADEMY • PEOPLE &amp; REWARDS DIVISION</span>
               </span>
-              <span className="font-mono text-[9.5px] text-[#102a36] bg-[#ede4d1] px-2 py-0.5 rounded">
+              <span className="font-mono text-[9px] text-[#102a36] bg-[#ede4d1] px-1.5 py-0.5 rounded shrink-0">
                 REF: {appraisal.docRef}
               </span>
             </div>
@@ -73,11 +73,11 @@ export default function AppraisalLetterModal({
             <div className="flex items-center justify-between gap-2 mt-0.5">
               <div className="min-w-0">
                 <h2
-                  className="text-lg sm:text-2xl [@media(max-height:450px)]:text-base font-black tracking-tight text-[#102a36] leading-tight"
+                  className="text-base sm:text-xl [@media(max-height:450px)]:text-sm font-black tracking-tight text-[#102a36] leading-tight"
                   style={{fontFamily: THEME.displayFont}}>
                   OFFICIAL PROMOTION &amp; APPRAISAL LETTER
                 </h2>
-                <p className="text-[11px] text-[#4c6270] font-semibold mt-0.5 [@media(max-height:450px)]:hidden">
+                <p className="text-[10.5px] text-[#4c6270] font-semibold mt-0.5 [@media(max-height:450px)]:hidden">
                   {playerName ? (
                     <span className="font-extrabold text-[#14365d]">
                       Issued to: {playerName} •{' '}
@@ -104,19 +104,19 @@ export default function AppraisalLetterModal({
           </div>
 
           {/* Designation Change Banner */}
-          <div className="w-full rounded-xl bg-[#102a36] text-white px-3 py-2 [@media(max-height:450px)]:py-1.5 flex flex-wrap items-center justify-between gap-1.5 shadow-inner border border-teal-600/60">
-            <div className="flex items-center gap-1.5 flex-wrap text-xs sm:text-sm font-extrabold">
+          <div className="w-full rounded-xl bg-[#102a36] text-white px-2.5 py-1.5 flex flex-wrap items-center justify-between gap-1.5 shadow-inner border border-teal-600/60">
+            <div className="flex items-center gap-1.5 flex-wrap text-xs font-extrabold">
               <span className="px-2 py-0.5 rounded bg-slate-800 text-slate-200 border border-slate-600">
                 Lv.{appraisal.fromLevel} {appraisal.fromRankTitle}
               </span>
-              <span className="text-amber-300 font-black text-base">→</span>
+              <span className="text-amber-300 font-black text-sm">→</span>
               <span className="px-2 py-0.5 rounded bg-amber-400 text-slate-950 font-black">
                 {appraisal.isFinalChroBonus
                   ? appraisal.toRankTitle
                   : `Lv.${appraisal.toLevel} ${appraisal.toRankTitle}`}
               </span>
             </div>
-            <span className="text-[10.5px] font-bold text-teal-200 tabular-nums">
+            <span className="text-[10px] font-bold text-teal-200 tabular-nums">
               +{appraisal.bonusPoints.toLocaleString()} pts
               {typeof currentScore === 'number'
                 ? ` • Total: ${(currentScore + appraisal.bonusPoints).toLocaleString()}`
@@ -126,27 +126,27 @@ export default function AppraisalLetterModal({
 
           {/* On-Time Performance Review Row / Banner */}
           <div
-            className={`w-full rounded-xl px-3 py-2 [@media(max-height:450px)]:py-1.5 border-2 flex flex-col gap-1 ${
+            className={`w-full rounded-xl px-2.5 py-1.5 border-2 flex flex-col gap-1 ${
               appraisal.tasksOverdue === 0
                 ? 'bg-emerald-50 border-emerald-500 text-emerald-950'
                 : appraisal.tasksOverdue === 1
                   ? 'bg-amber-50 border-amber-500 text-amber-950'
                   : 'bg-rose-50 border-rose-500 text-rose-950'
             }`}>
-            <div className="flex flex-wrap items-center justify-between gap-1.5">
+            <div className="flex flex-wrap items-center justify-between gap-1">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-[10px] font-black uppercase tracking-wider opacity-80">
+                <span className="text-[9.5px] font-black uppercase tracking-wider opacity-80">
                   On-Time Performance:
                 </span>
                 <span
-                  className="text-xs sm:text-sm font-black"
+                  className="text-xs font-black"
                   style={{fontFamily: THEME.displayFont}}>
                   {appraisal.tasksOnTime}/{appraisal.totalLevelTasks} Tasks
                   On-Time • {appraisal.tasksOverdue} Overdue
                 </span>
               </div>
               <span
-                className={`px-2 py-0.5 rounded-full text-[10px] font-black shrink-0 ${
+                className={`px-2 py-0.5 rounded-full text-[9.5px] font-black shrink-0 ${
                   appraisal.tasksOverdue === 0
                     ? 'bg-emerald-600 text-white'
                     : appraisal.tasksOverdue === 1
@@ -162,86 +162,86 @@ export default function AppraisalLetterModal({
             </div>
 
             {appraisal.starPerformerCapped && (
-              <div className="text-[10.5px] font-extrabold text-rose-800 bg-rose-100/90 border border-rose-300 rounded-lg px-2 py-1 leading-snug">
+              <div className="text-[10px] font-extrabold text-rose-800 bg-rose-100/90 border border-rose-300 rounded-lg px-2 py-0.5 leading-snug">
                 ⚠ HR Review Note: Star Performer tier capped due to 2+ Overdue
                 tasks (capped to Exceeds Expectations +18%, 0 Spot Bonus).
               </div>
             )}
             {!appraisal.challengeClearedOnFirstAttempt && (
-              <div className="text-[10.5px] font-bold text-slate-700 bg-slate-200/80 border border-slate-300 rounded-lg px-2 py-0.5 leading-snug">
+              <div className="text-[10px] font-bold text-slate-700 bg-slate-200/80 border border-slate-300 rounded-lg px-2 py-0.5 leading-snug">
                 Challenge Bonus: +0% (Cleared Overdue / Not On-Time)
               </div>
             )}
           </div>
 
           {/* Salary & Performance Summary Grid */}
-          <div className="w-full grid grid-cols-2 gap-2 [@media(max-height:450px)]:gap-1.5">
+          <div className="w-full grid grid-cols-2 gap-1.5">
             {/* Previous CTC */}
-            <div className="p-2.5 [@media(max-height:450px)]:p-1.5 rounded-xl bg-white border border-[#ddd1b8] flex flex-col justify-between">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#4c6270]">
+            <div className="p-2 [@media(max-height:450px)]:p-1.5 rounded-xl bg-white border border-[#ddd1b8] flex flex-col justify-between">
+              <span className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#4c6270]">
                 Previous Annual CTC
               </span>
               <span
-                className="text-base sm:text-lg font-extrabold text-slate-700 tabular-nums"
+                className="text-sm sm:text-base font-extrabold text-slate-700 tabular-nums"
                 style={{fontFamily: THEME.displayFont}}>
                 {appraisal.prevCtc.toFixed(1)} LPA
               </span>
             </div>
 
             {/* New Annual CTC (Highlighted!) */}
-            <div className="p-2.5 [@media(max-height:450px)]:p-1.5 rounded-xl bg-gradient-to-br from-emerald-50 to-teal-100 border-2 border-emerald-500 flex flex-col justify-between shadow-sm">
-              <span className="text-[10px] font-black uppercase tracking-wider text-emerald-900">
+            <div className="p-2 [@media(max-height:450px)]:p-1.5 rounded-xl bg-gradient-to-br from-emerald-50 to-teal-100 border-2 border-emerald-500 flex flex-col justify-between shadow-sm">
+              <span className="text-[9.5px] font-black uppercase tracking-wider text-emerald-900">
                 New Annual CTC
               </span>
               <span
-                className="text-lg sm:text-2xl [@media(max-height:450px)]:text-base font-black text-emerald-800 tabular-nums leading-tight"
+                className="text-base sm:text-xl [@media(max-height:450px)]:text-base font-black text-emerald-800 tabular-nums leading-tight"
                 style={{fontFamily: THEME.displayFont}}>
                 {appraisal.newCtc.toFixed(1)} LPA
               </span>
             </div>
 
             {/* Performance Rating Badge */}
-            <div className="p-2.5 [@media(max-height:450px)]:p-1.5 rounded-xl bg-white border border-[#ddd1b8] flex flex-col gap-1">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#4c6270]">
+            <div className="p-2 [@media(max-height:450px)]:p-1.5 rounded-xl bg-white border border-[#ddd1b8] flex flex-col gap-0.5">
+              <span className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#4c6270]">
                 Performance Rating ({appraisal.avgKpi}% Avg KPI)
               </span>
               <span
-                className={`self-start px-2 py-0.5 rounded-full border text-[11px] font-black flex items-center gap-1 ${ratingStyle}`}>
+                className={`self-start px-2 py-0.5 rounded-full border text-[10.5px] font-black flex items-center gap-1 ${ratingStyle}`}>
                 <Star className="w-3 h-3 fill-current shrink-0" />
                 <span>{appraisal.rating}</span>
               </span>
               {appraisal.starPerformerCapped && (
-                <span className="text-[9.5px] font-bold text-rose-700 leading-tight">
+                <span className="text-[9px] font-bold text-rose-700 leading-tight">
                   Capped below Star Performer (2+ Overdue)
                 </span>
               )}
             </div>
 
             {/* Itemized Salary Hike % */}
-            <div className="p-2.5 [@media(max-height:450px)]:p-1.5 rounded-xl bg-white border border-[#ddd1b8] flex flex-col gap-0.5">
-              <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#4c6270]">
+            <div className="p-2 [@media(max-height:450px)]:p-1.5 rounded-xl bg-white border border-[#ddd1b8] flex flex-col gap-0.5">
+              <span className="text-[9.5px] font-extrabold uppercase tracking-wider text-[#4c6270]">
                 Appraisal Hike Breakdown
               </span>
-              <div className="flex flex-wrap items-center gap-1 text-xs font-extrabold text-[#102a36]">
+              <div className="flex flex-wrap items-center gap-1 text-[11px] font-extrabold text-[#102a36]">
                 <span className="text-emerald-700 font-black">
                   +{appraisal.baseHikePct}% Base
                 </span>
                 {appraisal.challengeBonusPct > 0 ? (
-                  <span className="px-1.5 py-0.5 rounded bg-amber-100 border border-amber-400 text-amber-950 text-[10px] font-black">
+                  <span className="px-1.5 py-0.5 rounded bg-amber-100 border border-amber-400 text-amber-950 text-[9.5px] font-black">
                     +{appraisal.challengeBonusPct}% Challenge
                   </span>
                 ) : (
-                  <span className="px-1.5 py-0.5 rounded bg-slate-200 border border-slate-300 text-slate-600 text-[9.5px] font-bold">
+                  <span className="px-1.5 py-0.5 rounded bg-slate-200 border border-slate-300 text-slate-600 text-[9px] font-bold">
                     +0% Challenge (Overdue / Not On-Time)
                   </span>
                 )}
                 {appraisal.spotBonusLpa > 0 && (
-                  <span className="px-1.5 py-0.5 rounded bg-emerald-100 border border-emerald-400 text-emerald-950 text-[10px] font-black">
+                  <span className="px-1.5 py-0.5 rounded bg-emerald-100 border border-emerald-400 text-emerald-950 text-[9.5px] font-black">
                     +{appraisal.spotBonusLpa.toFixed(1)} LPA Spot
                   </span>
                 )}
               </div>
-              <span className="text-[10px] font-bold text-[#14967f]">
+              <span className="text-[9.5px] font-bold text-[#14967f]">
                 Total Hike: +{appraisal.totalHikePct}%
                 {appraisal.spotBonusLpa > 0
                   ? ` + ${appraisal.spotBonusLpa.toFixed(1)} LPA`
@@ -251,21 +251,21 @@ export default function AppraisalLetterModal({
           </div>
 
           {/* New Reimbursements & Perks Unlocked */}
-          <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-2 [@media(max-height:450px)]:gap-1.5">
-            <div className="p-2.5 [@media(max-height:450px)]:p-1.5 rounded-xl bg-sky-50 border-2 border-sky-300 flex flex-col gap-0.5">
-              <span className="text-[10px] font-black uppercase tracking-wider text-sky-900">
+          <div className="w-full grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            <div className="p-2 [@media(max-height:450px)]:p-1.5 rounded-xl bg-sky-50 border-2 border-sky-300 flex flex-col gap-0.5">
+              <span className="text-[9.5px] font-black uppercase tracking-wider text-sky-900">
                 New Reimbursement Unlocked
               </span>
-              <span className="text-xs sm:text-sm font-extrabold text-[#102a36] leading-snug">
+              <span className="text-[11px] sm:text-xs font-extrabold text-[#102a36] leading-snug">
                 ✓ {appraisal.reimbursementUnlocked}
               </span>
             </div>
 
-            <div className="p-2.5 [@media(max-height:450px)]:p-1.5 rounded-xl bg-amber-50 border-2 border-amber-400 flex flex-col gap-0.5">
-              <span className="text-[10px] font-black uppercase tracking-wider text-amber-900">
+            <div className="p-2 [@media(max-height:450px)]:p-1.5 rounded-xl bg-amber-50 border-2 border-amber-400 flex flex-col gap-0.5">
+              <span className="text-[9.5px] font-black uppercase tracking-wider text-amber-900">
                 New Career Perk Unlocked
               </span>
-              <span className="text-xs sm:text-sm font-extrabold text-[#102a36] leading-snug">
+              <span className="text-[11px] sm:text-xs font-extrabold text-[#102a36] leading-snug">
                 ★ {appraisal.perkUnlocked}
               </span>
             </div>
@@ -314,7 +314,7 @@ export default function AppraisalLetterModal({
             autoFocus
             disabled={signing}
             onClick={handleSignClick}
-            className={`w-full min-h-[50px] px-4 py-2.5 rounded-xl font-black text-sm sm:text-base tracking-wide shadow-xl border-2 transition-all flex items-center justify-center gap-2 ${
+            className={`w-full min-h-[44px] px-4 py-2 rounded-xl font-black text-sm sm:text-base tracking-wide shadow-xl border-2 transition-all flex items-center justify-center gap-2 shrink-0 ${
               signing
                 ? 'bg-emerald-700 border-emerald-950 text-white scale-[0.98]'
                 : 'bg-[#14967f] hover:bg-[#0f7d6a] border-[#0a4a3f] text-white'

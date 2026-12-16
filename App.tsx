@@ -10893,43 +10893,43 @@ export default function App() {
           tone="neutral"
           zIndex={40}
           backdropClassName="bg-[#091920]/85 backdrop-blur-sm">
-          <div className="w-[95vw] sm:w-full max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain flex flex-col items-center bg-[#fdfaf2] text-[#12222c] border-2 border-[#d4c4a1] rounded-2xl p-4 sm:p-5 [@media(max-height:450px)]:p-3 gap-3 [@media(max-height:450px)]:gap-1.5 shadow-2xl">
+          <div className="w-[96vw] sm:w-full max-w-lg max-h-[94dvh] overflow-y-auto overscroll-contain flex flex-col items-center bg-[#fdfaf2] text-[#12222c] border-2 border-[#d4c4a1] rounded-2xl p-3 sm:p-4 [@media(max-height:450px)]:p-2.5 gap-2 [@media(max-height:450px)]:gap-1.5 shadow-2xl">
             <div className="w-full flex items-center justify-between gap-2">
-              <ImhrLogo size="md" showText={true} variant="light" />
+              <ImhrLogo size="sm" showText={true} variant="light" />
               <div className="flex flex-col items-end gap-0.5">
                 <span
-                  className="px-2 py-0.5 rounded-full bg-[#102a36] text-amber-300 text-[10px] font-bold tracking-wider uppercase"
+                  className="px-2 py-0.5 rounded-full bg-[#102a36] text-amber-300 text-[9.5px] font-bold tracking-wider uppercase"
                   style={{fontFamily: THEME.displayFont}}>
                   100% Hands-On • {TOTAL_COMPANY_DESKS} Desks
                 </span>
-                <span className="text-[10.5px] font-bold text-[#14967f]">
-                  Best: {bestCareerScore} • Max Lv.{highestRankReached}
+                <span className="text-[10px] font-bold text-[#14967f]">
+                  Best: {bestCareerScore.toLocaleString()} • Max Lv.{highestRankReached}
                 </span>
               </div>
             </div>
 
             <div className="text-center">
               <h1
-                className="text-3xl sm:text-4xl [@media(max-height:450px)]:text-2xl font-extrabold tracking-tight text-[#102a36] leading-tight"
+                className="text-2xl sm:text-3xl [@media(max-height:450px)]:text-xl font-extrabold tracking-tight text-[#102a36] leading-tight"
                 style={{fontFamily: THEME.displayFont}}>
                 HR CAREER QUEST
               </h1>
-              <p className="text-xs sm:text-sm text-[#4c6270] font-medium line-clamp-2 mt-0.5">
+              <p className="text-[11px] sm:text-xs text-[#4c6270] font-medium line-clamp-2 mt-0.5">
                 Screen resumes, print ID badges, reconcile payroll, seat hires
                 permanently at VACANT desks, and rise from Intern to CHRO!
               </p>
             </div>
 
             {/* Player Onboarding: Full Name + Gender */}
-            <div className="w-full rounded-xl bg-white border-2 border-[#d9ceb6] p-2.5 flex flex-col gap-2 shadow-sm">
+            <div className="w-full rounded-xl bg-white border-2 border-[#d9ceb6] p-2 flex flex-col gap-1.5 shadow-sm">
               <div className="flex items-center justify-between gap-2">
                 <label
                   htmlFor="imhr-player-name"
-                  className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#14365d] flex items-center gap-1">
-                  <User className="w-3.5 h-3.5 text-[#14967f]" />
+                  className="text-[10px] font-extrabold uppercase tracking-wider text-[#14365d] flex items-center gap-1">
+                  <User className="w-3 h-3 text-[#14967f]" />
                   <span>Your Full Name *</span>
                 </label>
-                <span className="text-[10px] font-semibold text-[#4c6270]">
+                <span className="text-[9.5px] font-semibold text-[#4c6270]">
                   2–30 chars
                 </span>
               </div>
@@ -10947,26 +10947,26 @@ export default function App() {
                   if (e.key === 'Enter') initGame();
                 }}
                 placeholder="Enter your full name (e.g. Aarav Sharma)"
-                className="w-full px-3 py-2 rounded-lg bg-[#f8fafc] text-[#102a36] placeholder-[#64748b] border border-[#94a3b8] focus:border-[#14967f] focus:outline-none text-xs sm:text-sm font-bold"
+                className="w-full px-2.5 py-1.5 rounded-lg bg-[#f8fafc] text-[#102a36] placeholder-[#64748b] border border-[#94a3b8] focus:border-[#14967f] focus:outline-none text-xs font-bold"
               />
               {profileError && (
-                <div className="text-[11px] font-bold text-rose-700 bg-rose-50 border border-rose-300 rounded-md px-2 py-1">
+                <div className="text-[10.5px] font-bold text-rose-700 bg-rose-50 border border-rose-300 rounded-md px-2 py-0.5">
                   {profileError}
                 </div>
               )}
 
               <div className="flex items-center justify-between gap-2">
-                <span className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#14365d]">
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#14365d]">
                   Avatar Gender
                 </span>
-                <div className="grid grid-cols-2 gap-1.5 flex-1 max-w-[220px]">
+                <div className="grid grid-cols-2 gap-1.5 flex-1 max-w-[200px]">
                   <button
                     type="button"
                     onClick={() => {
                       gameAudio.playCrispClick();
                       setPlayerGender('male');
                     }}
-                    className={`py-1.5 px-2.5 rounded-lg border-2 text-xs font-extrabold transition-all ${
+                    className={`py-1 px-2 rounded-lg border-2 text-[11px] font-extrabold transition-all ${
                       playerGender === 'male'
                         ? 'bg-[#14365d] border-[#fcd34d] text-white shadow-sm'
                         : 'bg-white border-[#cbd5e1] text-[#102a36] hover:border-[#14365d]'
@@ -10979,7 +10979,7 @@ export default function App() {
                       gameAudio.playCrispClick();
                       setPlayerGender('female');
                     }}
-                    className={`py-1.5 px-2.5 rounded-lg border-2 text-xs font-extrabold transition-all ${
+                    className={`py-1 px-2 rounded-lg border-2 text-[11px] font-extrabold transition-all ${
                       playerGender === 'female'
                         ? 'bg-[#14365d] border-[#fcd34d] text-white shadow-sm'
                         : 'bg-white border-[#cbd5e1] text-[#102a36] hover:border-[#14365d]'
@@ -10990,40 +10990,40 @@ export default function App() {
               </div>
             </div>
 
-            <div className="w-full grid grid-cols-1 [@media(max-height:450px)]:grid-cols-2 gap-2">
+            <div className="w-full grid grid-cols-1 [@media(max-height:450px)]:grid-cols-2 gap-1.5">
               <button
                 ref={startBtnRef}
                 type="button"
                 onClick={initGame}
                 data-testid="start-button"
-                className="w-full min-h-[48px] px-4 py-2.5 [@media(max-height:450px)]:py-2 rounded-xl bg-[#14967f] hover:bg-[#0f7d6a] text-white font-extrabold text-base sm:text-lg [@media(max-height:450px)]:text-sm shadow-lg transition-colors flex items-center justify-center gap-2">
-                <Play className="w-5 h-5 fill-current" />
+                className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-[#14967f] hover:bg-[#0f7d6a] text-white font-extrabold text-sm sm:text-base shadow-lg transition-colors flex items-center justify-center gap-2">
+                <Play className="w-4 h-4 fill-current" />
                 <span>START HR CAREER</span>
               </button>
-              <div className="w-full grid grid-cols-2 gap-2">
+              <div className="w-full grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
                   onClick={() => {
                     gameAudio.playCrispClick();
                     setIsHowToPlayOpen(true);
                   }}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#102a36] hover:bg-[#193d4e] text-amber-300 font-bold text-xs sm:text-sm shadow transition-colors flex items-center justify-center gap-1.5">
-                  <HelpCircle className="w-4 h-4 shrink-0" />
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[#102a36] hover:bg-[#193d4e] text-amber-300 font-bold text-xs shadow transition-colors flex items-center justify-center gap-1.5">
+                  <HelpCircle className="w-3.5 h-3.5 shrink-0" />
                   <span>How to Play</span>
                 </button>
                 <button
                   type="button"
                   onClick={openLeaderboardModal}
-                  className="w-full min-h-[44px] px-3 py-2 rounded-xl bg-[#14365d] hover:bg-[#1c4b80] text-[#fcd34d] font-extrabold text-xs sm:text-sm shadow transition-colors flex items-center justify-center gap-1.5 border border-[#fcd34d]/50">
-                  <Trophy className="w-4 h-4 shrink-0" />
+                  className="w-full min-h-[38px] px-3 py-1.5 rounded-xl bg-[#14365d] hover:bg-[#1c4b80] text-[#fcd34d] font-extrabold text-xs shadow transition-colors flex items-center justify-center gap-1.5 border border-[#fcd34d]/50">
+                  <Trophy className="w-3.5 h-3.5 shrink-0" />
                   <span>Leaderboard</span>
                 </button>
               </div>
             </div>
 
             {/* Difficulty Mode Selector + Career Pace Mode (Compact for 800x360!) */}
-            <div className="w-full flex flex-col gap-1.5 [@media(max-height:450px)]:gap-1">
-              <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#4c6270] flex items-center justify-between">
+            <div className="w-full flex flex-col gap-1">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#4c6270] flex items-center justify-between">
                 <span>Difficulty Mode</span>
                 <span
                   className={
@@ -11036,50 +11036,50 @@ export default function App() {
                     : 'Relaxed • No Level Timer • ∞ Lives'}
                 </span>
               </div>
-              <div className="w-full grid grid-cols-2 gap-2">
+              <div className="w-full grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
                   onClick={() => handleSwitchDifficulty('easy')}
-                  className={`min-h-[44px] [@media(max-height:450px)]:min-h-[38px] px-2.5 py-1.5 [@media(max-height:450px)]:py-1 rounded-xl border-2 text-left transition-all flex flex-col justify-center ${
+                  className={`min-h-[38px] px-2.5 py-1 rounded-xl border-2 text-left transition-all flex flex-col justify-center ${
                     difficulty === 'easy'
                       ? 'bg-[#102a36] border-[#14967f] text-emerald-300 shadow'
                       : 'bg-white border-[#d9ceb6] text-[#4c6270] hover:border-[#14967f]'
                   }`}>
-                  <span className="text-xs font-black leading-tight">
+                  <span className="text-[11px] font-black leading-tight">
                     EASY MODE
                   </span>
-                  <span className="text-[9.5px] font-semibold opacity-90 leading-tight">
+                  <span className="text-[9px] font-semibold opacity-90 leading-tight">
                     Relaxed • Gentle Penalties
                   </span>
                 </button>
                 <button
                   type="button"
                   onClick={() => handleSwitchDifficulty('hard')}
-                  className={`min-h-[44px] [@media(max-height:450px)]:min-h-[38px] px-2.5 py-1.5 [@media(max-height:450px)]:py-1 rounded-xl border-2 text-left transition-all flex flex-col justify-center ${
+                  className={`min-h-[38px] px-2.5 py-1 rounded-xl border-2 text-left transition-all flex flex-col justify-center ${
                     difficulty === 'hard'
                       ? 'bg-rose-700 border-amber-300 text-white shadow-md'
                       : 'bg-white border-[#d9ceb6] text-[#4c6270] hover:border-rose-500'
                   }`}>
-                  <span className="text-xs font-black leading-tight">
+                  <span className="text-[11px] font-black leading-tight">
                     HARD MODE ♥♥♥
                   </span>
-                  <span className="text-[9.5px] font-semibold opacity-95 leading-tight">
+                  <span className="text-[9px] font-semibold opacity-95 leading-tight">
                     Executive Pressure • Timers
                   </span>
                 </button>
               </div>
 
-              <div className="text-[10.5px] font-extrabold uppercase tracking-wider text-[#4c6270]">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#4c6270]">
                 Career Pace Mode
               </div>
-              <div className="w-full grid grid-cols-2 gap-2">
+              <div className="w-full grid grid-cols-2 gap-1.5">
                 <button
                   type="button"
                   onClick={() => {
                     gameAudio.playCrispClick();
                     setCareerMode('standard');
                   }}
-                  className={`min-h-[42px] [@media(max-height:450px)]:min-h-[36px] px-2.5 py-1 rounded-xl border-2 text-xs font-extrabold transition-all ${
+                  className={`min-h-[34px] px-2.5 py-1 rounded-xl border-2 text-[11px] font-extrabold transition-all ${
                     careerMode === 'standard'
                       ? 'bg-[#102a36] border-[#14967f] text-amber-300 shadow'
                       : 'bg-white border-[#d9ceb6] text-[#4c6270] hover:border-[#14967f]'
@@ -11092,7 +11092,7 @@ export default function App() {
                     gameAudio.playCrispClick();
                     setCareerMode('fast_track');
                   }}
-                  className={`min-h-[42px] [@media(max-height:450px)]:min-h-[36px] px-2.5 py-1 rounded-xl border-2 text-xs font-extrabold transition-all ${
+                  className={`min-h-[34px] px-2.5 py-1 rounded-xl border-2 text-[11px] font-extrabold transition-all ${
                     careerMode === 'fast_track'
                       ? 'bg-[#102a36] border-[#14967f] text-amber-300 shadow'
                       : 'bg-white border-[#d9ceb6] text-[#4c6270] hover:border-[#14967f]'
@@ -11103,8 +11103,8 @@ export default function App() {
             </div>
 
             {/* Department Selector Grid (HR Unlocked; Finance, IT, Sales Locked) */}
-            <div className="w-full flex flex-col gap-1.5 [@media(max-height:450px)]:hidden">
-              <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#4c6270] flex items-center justify-between">
+            <div className="w-full flex flex-col gap-1 [@media(max-height:450px)]:hidden">
+              <div className="text-[10px] font-extrabold uppercase tracking-wider text-[#4c6270] flex items-center justify-between">
                 <span>Select Department</span>
                 {lockedDeptToast && (
                   <span className="text-rose-600 font-bold normal-case">
@@ -11112,23 +11112,23 @@ export default function App() {
                   </span>
                 )}
               </div>
-              <div className="w-full grid grid-cols-2 gap-2">
+              <div className="w-full grid grid-cols-2 gap-1.5">
                 {DEPARTMENTS.map((dept) =>
                   dept.unlocked ? (
                     <button
                       key={dept.id}
                       type="button"
                       onClick={initGame}
-                      className="text-left p-2.5 rounded-xl bg-emerald-50 border-2 border-[#14967f] hover:bg-emerald-100 transition-colors flex flex-col gap-0.5 shadow-sm">
+                      className="text-left p-2 rounded-xl bg-emerald-50 border-2 border-[#14967f] hover:bg-emerald-100 transition-colors flex flex-col gap-0.5 shadow-sm">
                       <div className="flex items-center justify-between gap-1">
-                        <span className="text-xs sm:text-sm font-extrabold text-[#102a36]">
+                        <span className="text-[11px] sm:text-xs font-extrabold text-[#102a36]">
                           {dept.name}
                         </span>
-                        <span className="px-1.5 py-0.5 rounded bg-[#14967f] text-white text-[9px] font-extrabold">
+                        <span className="px-1.5 py-0 rounded bg-[#14967f] text-white text-[8.5px] font-extrabold">
                           OPEN
                         </span>
                       </div>
-                      <span className="text-[11px] text-[#35525e] font-medium">
+                      <span className="text-[10px] text-[#35525e] font-medium leading-tight">
                         {dept.subtitle}
                       </span>
                     </button>
@@ -11140,14 +11140,14 @@ export default function App() {
                         gameAudio.playErrorBuzz();
                         setLockedDeptToast(`${dept.name} is locked!`);
                       }}
-                      className="text-left p-2.5 rounded-xl bg-slate-200/80 border border-slate-300 text-slate-500 flex flex-col gap-0.5 opacity-80 hover:opacity-95 transition-opacity">
+                      className="text-left p-2 rounded-xl bg-slate-200/80 border border-slate-300 text-slate-500 flex flex-col gap-0.5 opacity-80 hover:opacity-95 transition-opacity">
                       <div className="flex items-center justify-between gap-1">
-                        <span className="text-xs sm:text-sm font-bold text-slate-600">
+                        <span className="text-[11px] sm:text-xs font-bold text-slate-600">
                           {dept.name}
                         </span>
-                        <LockSvg className="w-3.5 h-3.5 text-slate-500 shrink-0" />
+                        <LockSvg className="w-3 h-3 text-slate-500 shrink-0" />
                       </div>
-                      <span className="text-[10px] text-slate-500">
+                      <span className="text-[9.5px] text-slate-500 leading-tight">
                         Locked • {dept.subtitle}
                       </span>
                     </button>

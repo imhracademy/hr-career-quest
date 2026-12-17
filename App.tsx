@@ -1575,21 +1575,52 @@ export default function App() {
     useState<LeaderboardResponse | null>(null);
   const lastSubmittedRunKeyRef = useRef<string | null>(null);
 
+  const syncAndFetchLeaderboard = useCallback(async () => {
+    const cleanName =
+      playerName.trim().replace(/\s+/g, ' ').slice(0, 30) || 'HR Leader';
+    const curStatus = gameStateRef.current.status;
+    const curScore = gameStateRef.current.score;
+    const curLevel = gameStateRef.current.level;
+
+    if (curStatus !== 'START' && curScore > 0) {
+      return submitLeaderboardScore({
+        playerId: initialPlayerProfile.playerId,
+        name: cleanName,
+        gender: playerGenderRef.current,
+        score: curScore,
+        peakLevel: curLevel,
+        mode: difficultyRef.current,
+      });
+    }
+    const saved = loadCareerSnapshot();
+    if (saved && saved.score > 0) {
+      return submitLeaderboardScore({
+        playerId: initialPlayerProfile.playerId,
+        name: saved.playerName?.trim() || cleanName,
+        gender: saved.playerGender === 'female' ? 'female' : 'male',
+        score: saved.score,
+        peakLevel: saved.level,
+        mode: saved.difficulty === 'hard' ? 'hard' : 'easy',
+      });
+    }
+    return fetchLeaderboard(initialPlayerProfile.playerId);
+  }, [initialPlayerProfile.playerId, playerName]);
+
   const openLeaderboardModal = useCallback(async () => {
     gameAudio.playCrispClick();
     setIsLeaderboardOpen(true);
     setLeaderboardLoading(true);
-    const data = await fetchLeaderboard(initialPlayerProfile.playerId);
+    const data = await syncAndFetchLeaderboard();
     setLeaderboardData(data);
     setLeaderboardLoading(false);
-  }, [initialPlayerProfile.playerId]);
+  }, [syncAndFetchLeaderboard]);
 
   const refreshLeaderboardModal = useCallback(async () => {
     setLeaderboardLoading(true);
-    const data = await fetchLeaderboard(initialPlayerProfile.playerId);
+    const data = await syncAndFetchLeaderboard();
     setLeaderboardData(data);
     setLeaderboardLoading(false);
-  }, [initialPlayerProfile.playerId]);
+  }, [syncAndFetchLeaderboard]);
 
   // --- SPRITE RENDERERS ---
   const playerSpriteRef = useRef<SpriteRenderer | null>(null);
@@ -6184,6 +6215,8 @@ export default function App() {
   }, [activeStepInfos]);
 
   const primaryStepInfo = activeStepInfos[0] ?? null;
+  const primaryStepInfoRef = useRef(primaryStepInfo);
+  primaryStepInfoRef.current = primaryStepInfo;
   const tasksDoneCount = taskRuntime.completedIds.length;
   const totalTasksThisLevel = allLevelTasks.length;
   const allTasksCompletedThisLevel =
@@ -9388,6 +9421,145 @@ export default function App() {
       ctx.closePath();
       ctx.fill();
       ctx.restore();
+    }
+
+    // Directional Objective Waypoint Arrow around Player (points to next task / door!)
+    const navStep = primaryStepInfoRef.current;
+    if (gameStateRef.current.status === 'PLAYING' && navStep) {
+      let navTargetX: number | null = null;
+      let navTargetY: number | null = null;
+      let navLabel = navStep.badgeText || 'Next Task';
+
+      if (navStep.room === roomId) {
+        if (navStep.npcWait) {
+          const matchedNpc =
+            roomNpcsRef.current.find((n) => n.taskId === navStep.taskId) ??
+            roomNpcsRef.current.find((n) => n.kind !== 'ambient');
+          if (matchedNpc) {
+            navTargetX = matchedNpc.x;
+            navTargetY = matchedNpc.y - 36;
+          }
+        }
+        if (navTargetX === null && navStep.propType) {
+          const matchedProp = layout.props.find(
+            (pr) => pr.interactiveType === navStep.propType,
+          );
+          if (matchedProp) {
+            const dim = getPropDimensions(
+              matchedProp.assetKey,
+              matchedProp.scale,
+            );
+            navTargetX = matchedProp.x + dim.w / 2;
+            navTargetY = matchedProp.y + dim.h / 2;
+          }
+        }
+        if (navTargetX === null && navStep.seatDeskDept) {
+          const matchedDesk =
+            (activeReplacementDeskId
+              ? layout.desks.find((d) => d.id === activeReplacementDeskId)
+              : undefined) ??
+            layout.desks.find(
+              (d) =>
+                !roster[d.id] &&
+                d.department === navStep.seatDeskDept &&
+                !d.playerRankSlot,
+            );
+          if (matchedDesk) {
+            const dim = getPropDimensions(
+              matchedDesk.assetKey,
+              matchedDesk.scale,
+            );
+            navTargetX = matchedDesk.x + dim.w / 2;
+            navTargetY = matchedDesk.y + dim.h / 2;
+          }
+        }
+      } else {
+        // Objective is in another room: find direct door or route via shortest hop
+        let nextHopRoom: RoomId = navStep.room;
+        let matchedDoor = layout.exitDoors.find(
+          (dr) => dr.targetRoom === nextHopRoom,
+        );
+        if (!matchedDoor) {
+          const queue: {r: RoomId; firstHop: RoomId | null}[] = [
+            {r: roomId, firstHop: null},
+          ];
+          const visited = new Set<RoomId>([roomId]);
+          while (queue.length > 0) {
+            const cur = queue.shift()!;
+            if (cur.r === navStep.room && cur.firstHop) {
+              nextHopRoom = cur.firstHop;
+              break;
+            }
+            for (const nbr of ROOM_META[cur.r].connections) {
+              if (!visited.has(nbr)) {
+                visited.add(nbr);
+                queue.push({r: nbr, firstHop: cur.firstHop ?? nbr});
+              }
+            }
+          }
+          matchedDoor = layout.exitDoors.find(
+            (dr) => dr.targetRoom === nextHopRoom,
+          );
+        }
+        if (matchedDoor) {
+          navTargetX = matchedDoor.x + matchedDoor.w / 2;
+          navTargetY = matchedDoor.y + matchedDoor.h / 2;
+          navLabel = `→ ${ROOM_META[navStep.room].shortName}`;
+        }
+      }
+
+      if (navTargetX !== null && navTargetY !== null) {
+        const originX = p.x;
+        const originY = p.y - 44;
+        const dx = navTargetX - originX;
+        const dy = navTargetY - originY;
+        const dist = Math.hypot(dx, dy);
+        if (dist > 90) {
+          const angle = Math.atan2(dy, dx);
+          const orbitRadius = 64 + Math.sin(clock * 6) * 4;
+          const ax = originX + Math.cos(angle) * orbitRadius;
+          const ay = originY + Math.sin(angle) * orbitRadius;
+
+          ctx.save();
+          ctx.translate(ax, ay);
+          ctx.rotate(angle);
+
+          // Glowing directional chevron arrow (Gold #fcd34d + Navy #14365d outline)
+          ctx.shadowColor = 'rgba(252, 211, 77, 0.85)';
+          ctx.shadowBlur = 10;
+          ctx.beginPath();
+          ctx.moveTo(16, 0);
+          ctx.lineTo(-10, -11);
+          ctx.lineTo(-4, 0);
+          ctx.lineTo(-10, 11);
+          ctx.closePath();
+          ctx.fillStyle = '#fcd34d';
+          ctx.fill();
+          ctx.shadowBlur = 0;
+          ctx.lineWidth = 2.5;
+          ctx.strokeStyle = '#14365d';
+          ctx.stroke();
+          ctx.restore();
+
+          // Compact waypoint label pill just outside the arrow
+          ctx.save();
+          const lx = originX + Math.cos(angle) * (orbitRadius + 26);
+          const ly = originY + Math.sin(angle) * (orbitRadius + 26);
+          ctx.font = `800 9.5px ${THEME.displayFont}`;
+          const lw = Math.min(130, ctx.measureText(navLabel).width + 14);
+          drawRoundedRect(ctx, lx - lw / 2, ly - 10, lw, 20, 8);
+          ctx.fillStyle = 'rgba(20, 54, 93, 0.92)';
+          ctx.fill();
+          ctx.lineWidth = 1.4;
+          ctx.strokeStyle = '#fcd34d';
+          ctx.stroke();
+          ctx.fillStyle = '#fcd34d';
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'middle';
+          ctx.fillText(navLabel, lx, ly + 0.5, lw - 8);
+          ctx.restore();
+        }
+      }
     }
 
     // World-Space Floating KPI & Celebration Texts above Player!

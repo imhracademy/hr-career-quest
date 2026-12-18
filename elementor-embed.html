@@ -1,4 +1,4 @@
-<!-- HR Career Quest — IMHR Academy | Elementor HTML Widget Embed -->
+<!-- HR Career Quest — IMHR Academy | Mobile-Responsive 16:9 Elementor HTML Widget Embed -->
 <style>
   .imhr-game-wrapper,
   .imhr-game-wrapper * {
@@ -21,7 +21,7 @@
     align-items: center;
     justify-content: space-between;
     flex-wrap: wrap;
-    gap: 10px;
+    gap: 8px;
     padding: 10px 14px;
     background: linear-gradient(90deg, #14365d 0%, #0f2732 100%);
     border-bottom: 1px solid rgba(20, 184, 166, 0.4);
@@ -87,6 +87,9 @@
     aspect-ratio: 16 / 9;
     background: #091920;
     overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
   }
   .imhr-game-iframe {
     display: block;
@@ -95,46 +98,100 @@
     border: 0;
     background: #091920;
   }
-  @media (max-width: 1024px) {
-    .imhr-game-stage {
-      aspect-ratio: auto;
-      height: 70vh;
-      min-height: 500px;
-    }
+  /* Mobile Tap-to-Fullscreen Overlay (shown only on mobile before entering fullscreen) */
+  .imhr-mobile-tap-overlay {
+    display: none;
   }
-  @media (max-width: 640px) {
+  @media (max-width: 768px) {
     .imhr-game-header {
       padding: 8px 10px;
     }
     .imhr-game-title {
-      font-size: 12.5px;
+      font-size: 12px;
     }
     .imhr-game-btn {
-      padding: 6px 10px;
+      padding: 6px 9px;
       font-size: 11px;
     }
-    .imhr-game-stage {
-      aspect-ratio: auto;
-      height: 78vh;
-      min-height: 480px;
+    .imhr-mobile-tap-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      background: rgba(9, 25, 32, 0.68);
+      backdrop-filter: blur(3px);
+      border: 0;
+      width: 100%;
+      height: 100%;
+      cursor: pointer;
+      padding: 16px;
+      text-align: center;
+    }
+    .imhr-mobile-play-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 20px;
+      border-radius: 9999px;
+      background: #14b8a6;
+      color: #091920;
+      border: 2px solid #fcd34d;
+      font-weight: 900;
+      font-size: 14px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+    }
+    .imhr-mobile-sub {
+      color: #fcd34d;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .imhr-game-wrapper.imhr-is-fullscreen .imhr-mobile-tap-overlay,
+    .imhr-game-wrapper:fullscreen .imhr-mobile-tap-overlay,
+    .imhr-game-wrapper:-webkit-full-screen .imhr-mobile-tap-overlay {
+      display: none !important;
     }
   }
+
+  /* Fullscreen (Native + iOS CSS Fallback) keeping 16:9 Stage */
   .imhr-game-wrapper:fullscreen,
-  .imhr-game-wrapper:-webkit-full-screen {
-    width: 100vw;
-    max-width: none;
-    height: 100vh;
-    border-radius: 0;
-    border: 0;
-    display: flex;
-    flex-direction: column;
+  .imhr-game-wrapper:-webkit-full-screen,
+  .imhr-game-wrapper.imhr-is-fullscreen {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 999999 !important;
+    width: 100vw !important;
+    max-width: none !important;
+    height: 100dvh !important;
+    margin: 0 !important;
+    border-radius: 0 !important;
+    border: 0 !important;
+    display: flex !important;
+    flex-direction: column !important;
+    background: #091920 !important;
   }
   .imhr-game-wrapper:fullscreen .imhr-game-stage,
-  .imhr-game-wrapper:-webkit-full-screen .imhr-game-stage {
+  .imhr-game-wrapper:-webkit-full-screen .imhr-game-stage,
+  .imhr-game-wrapper.imhr-is-fullscreen .imhr-game-stage {
     flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
     aspect-ratio: auto;
-    height: auto;
     min-height: 0;
+    background: #091920;
+  }
+  .imhr-game-wrapper:fullscreen .imhr-game-iframe,
+  .imhr-game-wrapper:-webkit-full-screen .imhr-game-iframe,
+  .imhr-game-wrapper.imhr-is-fullscreen .imhr-game-iframe {
+    width: 100%;
+    height: 100%;
+    max-width: 100%;
+    max-height: 100%;
+    aspect-ratio: 16 / 9;
+    margin: auto;
   }
 </style>
 
@@ -165,6 +222,17 @@
   </div>
 
   <div class="imhr-game-stage">
+    <button
+      id="imhr-mobile-tap-overlay"
+      type="button"
+      class="imhr-mobile-tap-overlay"
+      onclick="imhrEnterMobileFullscreen()"
+      aria-label="Tap to Play Fullscreen 16:9"
+    >
+      <span class="imhr-mobile-play-pill">▶ Tap to Play Fullscreen (16:9)</span>
+      <span class="imhr-mobile-sub">IMHR Academy • Interactive HR Simulation</span>
+    </button>
+
     <iframe
       id="imhr-game-iframe"
       class="imhr-game-iframe"
@@ -181,42 +249,105 @@
 
 <script>
   (function () {
-    function updateFsLabel() {
-      var btn = document.getElementById('imhr-fullscreen-btn');
-      var active = !!(
+    function getFsEl() {
+      return (
         document.fullscreenElement ||
         document.webkitFullscreenElement ||
         document.mozFullScreenElement
       );
+    }
+
+    function syncUiState() {
+      var wrapper = document.getElementById('imhr-game-wrapper');
+      var btn = document.getElementById('imhr-fullscreen-btn');
+      var active = !!(getFsEl() || (wrapper && wrapper.classList.contains('imhr-is-fullscreen')));
       if (btn) {
         btn.textContent = active ? '✕ Exit Fullscreen' : '⛶ Fullscreen';
       }
+      if (!getFsEl() && wrapper && !wrapper.dataset.cssFallback) {
+        wrapper.classList.remove('imhr-is-fullscreen');
+      }
     }
+
+    function tryLockLandscape() {
+      try {
+        if (window.innerWidth <= 900 && screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock('landscape').catch(function () {});
+        }
+      } catch (e) {}
+    }
+
+    function tryUnlockOrientation() {
+      try {
+        if (screen.orientation && screen.orientation.unlock) {
+          screen.orientation.unlock();
+        }
+      } catch (e) {}
+    }
+
+    window.imhrEnterMobileFullscreen = function () {
+      var wrapper = document.getElementById('imhr-game-wrapper');
+      if (!wrapper) return;
+      wrapper.dataset.cssFallback = '1';
+      wrapper.classList.add('imhr-is-fullscreen');
+      document.documentElement.style.overflow = 'hidden';
+
+      var req =
+        wrapper.requestFullscreen ||
+        wrapper.webkitRequestFullscreen ||
+        wrapper.mozRequestFullScreen;
+      if (req) {
+        try {
+          var p = req.call(wrapper);
+          if (p && p.then) {
+            p.then(function () {
+              delete wrapper.dataset.cssFallback;
+              tryLockLandscape();
+              syncUiState();
+            }).catch(function () {
+              syncUiState();
+            });
+          } else {
+            tryLockLandscape();
+          }
+        } catch (e) {}
+      }
+      syncUiState();
+    };
 
     window.imhrToggleFullscreen = function () {
       var wrapper = document.getElementById('imhr-game-wrapper');
       if (!wrapper) return;
-      var fsEl =
-        document.fullscreenElement ||
-        document.webkitFullscreenElement ||
-        document.mozFullScreenElement;
+      var active = !!(getFsEl() || wrapper.classList.contains('imhr-is-fullscreen'));
 
-      if (!fsEl) {
-        var req =
-          wrapper.requestFullscreen ||
-          wrapper.webkitRequestFullscreen ||
-          wrapper.mozRequestFullScreen;
-        if (req) req.call(wrapper);
+      if (!active) {
+        window.imhrEnterMobileFullscreen();
       } else {
-        var exit =
-          document.exitFullscreen ||
-          document.webkitExitFullscreen ||
-          document.mozCancelFullScreen;
-        if (exit) exit.call(document);
+        delete wrapper.dataset.cssFallback;
+        wrapper.classList.remove('imhr-is-fullscreen');
+        document.documentElement.style.overflow = '';
+        tryUnlockOrientation();
+        if (getFsEl()) {
+          var exit =
+            document.exitFullscreen ||
+            document.webkitExitFullscreen ||
+            document.mozCancelFullScreen;
+          if (exit) exit.call(document);
+        }
+        syncUiState();
       }
     };
 
-    document.addEventListener('fullscreenchange', updateFsLabel);
-    document.addEventListener('webkitfullscreenchange', updateFsLabel);
+    document.addEventListener('fullscreenchange', function () {
+      var wrapper = document.getElementById('imhr-game-wrapper');
+      if (!getFsEl() && wrapper) {
+        delete wrapper.dataset.cssFallback;
+        wrapper.classList.remove('imhr-is-fullscreen');
+        document.documentElement.style.overflow = '';
+        tryUnlockOrientation();
+      }
+      syncUiState();
+    });
+    document.addEventListener('webkitfullscreenchange', syncUiState);
   })();
 </script>

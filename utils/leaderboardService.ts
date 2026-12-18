@@ -14,6 +14,15 @@ export interface LeaderboardEntry {
   score: number;
   peakLevel: number;
   mode: 'easy' | 'hard';
+  startLevel?: number;
+  cohortName?: string;
+}
+
+export interface LeaderboardBucket {
+  top10: LeaderboardEntry[];
+  currentUser: LeaderboardEntry | null;
+  totalPlayers: number;
+  cohorts?: string[];
 }
 
 export interface LeaderboardResponse {
@@ -21,6 +30,8 @@ export interface LeaderboardResponse {
   top10: LeaderboardEntry[];
   currentUser: LeaderboardEntry | null;
   totalPlayers: number;
+  career: LeaderboardBucket;
+  role: LeaderboardBucket;
   source: 'remote' | 'local';
 }
 
@@ -36,10 +47,10 @@ interface StoredLocalRow {
   score: number;
   peakLevel: number;
   mode: 'easy' | 'hard';
+  startLevel: number;
+  cohortName: string;
   updatedAt: number;
 }
-
-const SEEDED_SAMPLE_PLAYERS: StoredLocalRow[] = [];
 
 export function getOrCreatePlayerId(): string {
   try {
@@ -77,7 +88,10 @@ export function loadPlayerProfile(): PlayerProfile {
   return {playerId, name: '', gender: 'male'};
 }
 
-export function savePlayerProfile(name: string, gender: PlayerGender): PlayerProfile {
+export function savePlayerProfile(
+  name: string,
+  gender: PlayerGender,
+): PlayerProfile {
   const playerId = getOrCreatePlayerId();
   const cleanName = name.trim().replace(/\s+/g, ' ').slice(0, 30);
   const profile: PlayerProfile = {playerId, name: cleanName, gender};
@@ -95,22 +109,38 @@ function getLocalRows(): StoredLocalRow[] {
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        return parsed.filter(
-          (r) => r && typeof r.playerId === 'string' && !r.playerId.startsWith('seed_'),
-        );
+        return parsed
+          .filter(
+            (r) =>
+              r &&
+              typeof r.playerId === 'string' &&
+              !r.playerId.startsWith('seed_'),
+          )
+          .map((r) => ({
+            ...r,
+            startLevel: typeof r.startLevel === 'number' ? r.startLevel : 1,
+            cohortName:
+              typeof r.cohortName === 'string' ? r.cohortName : 'open',
+          }));
       }
     }
   } catch {
     // ignore
   }
-  return [...SEEDED_SAMPLE_PLAYERS];
+  return [];
 }
 
-function sortAndRankLocal(
+function rankBucket(
   rows: StoredLocalRow[],
   playerId: string,
-): LeaderboardResponse {
-  const sorted = [...rows].sort((a, b) => {
+  cohortFilter?: string,
+): LeaderboardBucket {
+  const filtered =
+    cohortFilter && cohortFilter.toLowerCase() !== 'all'
+      ? rows.filter((r) => r.cohortName === cohortFilter)
+      : rows;
+
+  const sorted = [...filtered].sort((a, b) => {
     if (b.score !== a.score) return b.score - a.score;
     if (b.peakLevel !== a.peakLevel) return b.peakLevel - a.peakLevel;
     return a.updatedAt - b.updatedAt;
@@ -124,46 +154,92 @@ function sortAndRankLocal(
     score: r.score,
     peakLevel: r.peakLevel,
     mode: r.mode,
+    startLevel: r.startLevel,
+    cohortName: r.cohortName,
   }));
 
-  const top10 = ranked.slice(0, 10);
-  const currentUser = ranked.find((r) => r.playerId === playerId) ?? null;
+  const cohorts = Array.from(
+    new Set(rows.map((r) => r.cohortName).filter((c) => c && c !== 'open')),
+  ).sort();
+
+  const currentUser =
+    ranked.find(
+      (r) =>
+        r.playerId === playerId || r.playerId.startsWith(`${playerId}_role_`),
+    ) ?? null;
+
+  return {
+    top10: ranked.slice(0, 10),
+    currentUser,
+    totalPlayers: ranked.length,
+    cohorts,
+  };
+}
+
+function buildLocalResponse(
+  rows: StoredLocalRow[],
+  playerId: string,
+  cohortFilter?: string,
+): LeaderboardResponse {
+  const careerRows = rows.filter((r) => (r.startLevel ?? 1) === 1);
+  const roleRows = rows.filter((r) => (r.startLevel ?? 1) > 1);
+
+  const career = rankBucket(careerRows, playerId);
+  const role = rankBucket(roleRows, playerId, cohortFilter);
 
   return {
     ok: true,
-    top10,
-    currentUser,
-    totalPlayers: ranked.length,
+    top10: career.top10,
+    currentUser: career.currentUser,
+    totalPlayers: career.totalPlayers,
+    career,
+    role,
     source: 'local',
   };
 }
 
 export async function fetchLeaderboard(
   playerId: string,
+  cohortFilter = '',
 ): Promise<LeaderboardResponse> {
   try {
-    const res = await fetch(
-      `${API_URL}?playerId=${encodeURIComponent(playerId)}`,
-      {method: 'GET', cache: 'no-store'},
-    );
+    const qs = new URLSearchParams({playerId});
+    if (cohortFilter) qs.set('cohort', cohortFilter);
+    const res = await fetch(`${API_URL}?${qs.toString()}`, {
+      method: 'GET',
+      cache: 'no-store',
+    });
     const contentType = res.headers.get('content-type') || '';
     if (res.ok && contentType.includes('application/json')) {
       const json = await res.json();
       if (json && json.ok && Array.isArray(json.top10)) {
-        return {
-          ok: true,
+        const career: LeaderboardBucket = json.career ?? {
           top10: json.top10,
           currentUser: json.currentUser ?? null,
           totalPlayers: Number(json.totalPlayers ?? json.top10.length),
+        };
+        const role: LeaderboardBucket = json.role ?? {
+          top10: [],
+          currentUser: null,
+          totalPlayers: 0,
+          cohorts: [],
+        };
+        return {
+          ok: true,
+          top10: career.top10,
+          currentUser: career.currentUser,
+          totalPlayers: career.totalPlayers,
+          career,
+          role,
           source: 'remote',
         };
       }
     }
   } catch {
-    // Fallback cleanly to local leaderboard when PHP is unavailable (e.g. Vite local preview)
+    // Fallback cleanly to local leaderboard when PHP is unavailable
   }
 
-  return sortAndRankLocal(getLocalRows(), playerId);
+  return buildLocalResponse(getLocalRows(), playerId, cohortFilter);
 }
 
 export async function submitLeaderboardScore(payload: {
@@ -173,10 +249,17 @@ export async function submitLeaderboardScore(payload: {
   score: number;
   peakLevel: number;
   mode: 'easy' | 'hard';
+  startLevel?: number;
+  cohortName?: string;
 }): Promise<LeaderboardResponse> {
   const cleanName = payload.name.trim().replace(/\s+/g, ' ').slice(0, 30);
   const cleanScore = Math.max(0, Math.round(payload.score));
   const cleanLevel = Math.max(1, Math.min(10, Math.round(payload.peakLevel)));
+  const cleanStartLevel = Math.max(
+    1,
+    Math.min(10, Math.round(payload.startLevel ?? 1)),
+  );
+  const cleanCohort = (payload.cohortName ?? 'open').trim() || 'open';
 
   try {
     const res = await fetch(API_URL, {
@@ -189,17 +272,32 @@ export async function submitLeaderboardScore(payload: {
         score: cleanScore,
         peakLevel: cleanLevel,
         mode: payload.mode,
+        startLevel: cleanStartLevel,
+        cohortName: cleanCohort,
       }),
     });
     const contentType = res.headers.get('content-type') || '';
     if (res.ok && contentType.includes('application/json')) {
       const json = await res.json();
       if (json && json.ok && Array.isArray(json.top10)) {
-        return {
-          ok: true,
+        const career: LeaderboardBucket = json.career ?? {
           top10: json.top10,
           currentUser: json.currentUser ?? null,
           totalPlayers: Number(json.totalPlayers ?? json.top10.length),
+        };
+        const role: LeaderboardBucket = json.role ?? {
+          top10: [],
+          currentUser: null,
+          totalPlayers: 0,
+          cohorts: [],
+        };
+        return {
+          ok: true,
+          top10: career.top10,
+          currentUser: career.currentUser,
+          totalPlayers: career.totalPlayers,
+          career,
+          role,
           source: 'remote',
         };
       }
@@ -208,19 +306,24 @@ export async function submitLeaderboardScore(payload: {
     // Fallback cleanly to local leaderboard
   }
 
-  // Local fallback: update or insert keeping player's best score
   const rows = getLocalRows();
-  const idx = rows.findIndex((r) => r.playerId === payload.playerId);
+  const storageId =
+    cleanStartLevel > 1
+      ? `${payload.playerId}_role_lv${cleanStartLevel}`
+      : payload.playerId;
+  const idx = rows.findIndex((r) => r.playerId === storageId);
   const now = Math.floor(Date.now() / 1000);
 
   if (idx === -1) {
     rows.push({
-      playerId: payload.playerId,
+      playerId: storageId,
       name: cleanName,
       gender: payload.gender,
       score: cleanScore,
       peakLevel: cleanLevel,
       mode: payload.mode,
+      startLevel: cleanStartLevel,
+      cohortName: cleanCohort,
       updatedAt: now,
     });
   } else {
@@ -233,6 +336,8 @@ export async function submitLeaderboardScore(payload: {
         score: cleanScore,
         peakLevel: Math.max(prev.peakLevel, cleanLevel),
         mode: payload.mode,
+        startLevel: cleanStartLevel,
+        cohortName: cleanCohort,
         updatedAt: now,
       };
     } else {
@@ -246,5 +351,5 @@ export async function submitLeaderboardScore(payload: {
     // ignore
   }
 
-  return sortAndRankLocal(rows, payload.playerId);
+  return buildLocalResponse(rows, payload.playerId);
 }

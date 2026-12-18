@@ -8,6 +8,7 @@ import {
   HelpCircle,
   Home,
   Info,
+  KeyRound,
   Menu,
   Play,
   RotateCw,
@@ -52,6 +53,13 @@ import {
   saveCareerSnapshot,
   SavedCareerSnapshot,
 } from './utils/saveGame';
+import {
+  clearStoredAccessCode,
+  loadStoredAccessCode,
+  saveStoredAccessCode,
+  VerifiedRoleAccess,
+  verifyAccessCode,
+} from './utils/roleAccessService';
 import {
   fetchLeaderboard,
   LeaderboardResponse,
@@ -1515,6 +1523,30 @@ export default function App() {
     loadCareerSnapshot(),
   );
   const [saveToastMsg, setSaveToastMsg] = useState<string | null>(null);
+
+  // --- ROLE & WORKSHOP ACCESS CODE STATE (SERVER-VALIDATED) ---
+  const [roleAccessOpen, setRoleAccessOpen] = useState(false);
+  const [accessCodeInput, setAccessCodeInput] = useState('');
+  const [accessCodeError, setAccessCodeError] = useState<string | null>(null);
+  const [accessCodeBusy, setAccessCodeBusy] = useState(false);
+  const [verifiedAccess, setVerifiedAccess] =
+    useState<VerifiedRoleAccess | null>(null);
+  const [selectedStartLevel, setSelectedStartLevel] = useState<number>(1);
+  const runStartLevelRef = useRef<number>(1);
+  const runCohortNameRef = useRef<string>('open');
+  const [roleBriefing, setRoleBriefing] = useState<{
+    level: number;
+    rankTitle: string;
+    ctc: number;
+    cohortName: string;
+  } | null>(null);
+  const roleBriefingRef = useRef<{
+    level: number;
+    rankTitle: string;
+    ctc: number;
+    cohortName: string;
+  } | null>(null);
+  roleBriefingRef.current = roleBriefing;
   const deltaIdRef = useRef(1);
 
   // --- LIVE ANNUAL CTC (LPA), SCALING PERKS & APPRAISAL LETTER STATE ---
@@ -1555,7 +1587,8 @@ export default function App() {
     activeStation !== null ||
     pendingAppraisal !== null ||
     activeIncidentModal !== null ||
-    lifeLostModal !== null;
+    lifeLostModal !== null ||
+    roleBriefing !== null;
 
   // --- PLAYER ONBOARDING (NAME + GENDER) & GLOBAL LEADERBOARD ---
   const initialPlayerProfile = useMemo(() => loadPlayerProfile(), []);
@@ -1575,6 +1608,75 @@ export default function App() {
     useState<LeaderboardResponse | null>(null);
   const lastSubmittedRunKeyRef = useRef<string | null>(null);
 
+  // Silent re-verification on page load for ?code= Magic Link or stored access code
+  useEffect(() => {
+    let cancelled = false;
+    const params = new URLSearchParams(window.location.search);
+    const urlCode = params.get('code')?.trim() || '';
+    const codeToCheck = urlCode || loadStoredAccessCode();
+    if (!codeToCheck) return;
+
+    if (urlCode) {
+      setRoleAccessOpen(true);
+      setAccessCodeInput(urlCode.toUpperCase());
+    }
+    setAccessCodeBusy(true);
+    verifyAccessCode(codeToCheck, false).then((res) => {
+      if (cancelled) return;
+      setAccessCodeBusy(false);
+      if (res.ok) {
+        saveStoredAccessCode(res.code);
+        setVerifiedAccess(res);
+        setSelectedStartLevel(res.mode === 'master' ? res.startLevel : res.startLevel);
+        setAccessCodeError(null);
+      } else {
+        clearStoredAccessCode();
+        setVerifiedAccess(null);
+        setSelectedStartLevel(1);
+        if (urlCode) {
+          setAccessCodeError(res.error);
+        }
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  const handleUnlockAccessCode = useCallback(async () => {
+    const raw = accessCodeInput.trim();
+    if (!raw) {
+      setAccessCodeError('Please enter an access code.');
+      return;
+    }
+    setAccessCodeBusy(true);
+    setAccessCodeError(null);
+    const res = await verifyAccessCode(raw, false);
+    setAccessCodeBusy(false);
+    if (res.ok) {
+      gameAudio.playConfirmSelect();
+      saveStoredAccessCode(res.code);
+      setVerifiedAccess(res);
+      setSelectedStartLevel(res.startLevel);
+      setAccessCodeInput(res.code);
+    } else {
+      gameAudio.playErrorBuzz();
+      clearStoredAccessCode();
+      setVerifiedAccess(null);
+      setSelectedStartLevel(1);
+      setAccessCodeError(res.error);
+    }
+  }, [accessCodeInput]);
+
+  const handleClearAccessCode = useCallback(() => {
+    gameAudio.playCrispClick();
+    clearStoredAccessCode();
+    setVerifiedAccess(null);
+    setSelectedStartLevel(1);
+    setAccessCodeInput('');
+    setAccessCodeError(null);
+  }, []);
+
   const syncAndFetchLeaderboard = useCallback(async () => {
     const cleanName =
       playerName.trim().replace(/\s+/g, ' ').slice(0, 30) || 'HR Leader';
@@ -1590,6 +1692,8 @@ export default function App() {
         score: curScore,
         peakLevel: curLevel,
         mode: difficultyRef.current,
+        startLevel: runStartLevelRef.current,
+        cohortName: runCohortNameRef.current,
       });
     }
     const saved = loadCareerSnapshot();
@@ -1601,6 +1705,8 @@ export default function App() {
         score: saved.score,
         peakLevel: saved.level,
         mode: saved.difficulty === 'hard' ? 'hard' : 'easy',
+        startLevel: saved.startLevel ?? 1,
+        cohortName: saved.cohortName ?? 'open',
       });
     }
     return fetchLeaderboard(initialPlayerProfile.playerId);
@@ -2832,6 +2938,8 @@ export default function App() {
       score: gameState.score,
       peakLevel: gameState.level,
       mode: difficulty,
+      startLevel: runStartLevelRef.current,
+      cohortName: runCohortNameRef.current,
     }).then((res) => {
       if (cancelled) return;
       setLeaderboardData(res);
@@ -3032,6 +3140,8 @@ export default function App() {
         levelStartCtc: levelStartCtcRef.current,
         difficulty: difficultyRef.current,
         careerMode: careerModeRef.current,
+        startLevel: runStartLevelRef.current,
+        cohortName: runCohortNameRef.current,
         lives: livesRef.current,
         kpis: {...kpisRef.current},
         currentRoom: currentRoomRef.current,
@@ -3110,6 +3220,8 @@ export default function App() {
     careerModeRef.current =
       snap.careerMode === 'fast_track' ? 'fast_track' : 'standard';
     setCareerMode(careerModeRef.current);
+    runStartLevelRef.current = snap.startLevel ?? 1;
+    runCohortNameRef.current = snap.cohortName ?? 'open';
 
     livesRef.current = snap.lives ?? 3;
     setLives(livesRef.current);
@@ -3208,7 +3320,7 @@ export default function App() {
     });
   }, [savedCareer, playerName, cameraZoomMode, rebuildRoomNpcs]);
 
-  const initGame = useCallback(() => {
+  const initGame = useCallback(async () => {
     const cleanName = playerName.trim().replace(/\s+/g, ' ');
     if (cleanName.length < 2 || cleanName.length > 30) {
       gameAudio.playErrorBuzz();
@@ -3220,15 +3332,60 @@ export default function App() {
     setPlayerName(cleanName);
     savePlayerProfile(cleanName, playerGender);
     gameAudio.playConfirmSelect();
+
+    const chosenStartLevel = verifiedAccess
+      ? verifiedAccess.mode === 'master'
+        ? selectedStartLevel
+        : verifiedAccess.startLevel
+      : 1;
+
+    if (chosenStartLevel > 1 && verifiedAccess) {
+      // Consume 1 use on server & verify code is still valid before direct-entry
+      const recheck = await verifyAccessCode(verifiedAccess.code, true);
+      if (!recheck.ok) {
+        clearStoredAccessCode();
+        setVerifiedAccess(null);
+        setSelectedStartLevel(1);
+        setAccessCodeError(recheck.error);
+        setRoleAccessOpen(true);
+        gameAudio.playErrorBuzz();
+        return;
+      }
+      runStartLevelRef.current = chosenStartLevel;
+      runCohortNameRef.current = recheck.cohortName || 'Workshop';
+      startRun(chosenStartLevel, 0, false);
+      const lvlCfg = getLevelConfig(chosenStartLevel);
+      setRoleBriefing({
+        level: chosenStartLevel,
+        rankTitle: lvlCfg.rankTitle,
+        ctc: estimateStartingCtcForLevel(chosenStartLevel),
+        cohortName: runCohortNameRef.current,
+      });
+      return;
+    }
+
+    runStartLevelRef.current = 1;
+    runCohortNameRef.current = 'open';
+    setRoleBriefing(null);
     if (persistenceEnabled && !runWonRef.current) {
       startRun(gameStateRef.current.level, levelStartScoreRef.current, false);
     } else {
       startRun(1, 0, false);
     }
-  }, [startRun, persistenceEnabled, playerName, playerGender]);
+  }, [
+    startRun,
+    persistenceEnabled,
+    playerName,
+    playerGender,
+    verifiedAccess,
+    selectedStartLevel,
+  ]);
 
   const resetGame = useCallback(() => {
     gameAudio.playConfirmSelect();
+    runStartLevelRef.current = 1;
+    runCohortNameRef.current = 'open';
+    setRoleBriefing(null);
     startRun(1, 0, false);
   }, [startRun]);
 
@@ -6703,7 +6860,8 @@ export default function App() {
       isHowToPlayOpen ||
       isBuildingMapOpen ||
       pendingAppraisal !== null ||
-      lifeLostModalRef.current !== null;
+      lifeLostModalRef.current !== null ||
+      roleBriefingRef.current !== null;
 
     if (difficultyRef.current === 'hard' && !isHardClockPaused) {
       // 1) Master Level Timer (ticks during walking & active play; pauses on Pause/Map/Appraisal/Warning)
@@ -6853,7 +7011,8 @@ export default function App() {
       isBuildingMapOpen ||
       activeStation !== null ||
       pendingAppraisal !== null ||
-      lifeLostModalRef.current !== null;
+      lifeLostModalRef.current !== null ||
+      roleBriefingRef.current !== null;
     if (
       !isSopTimerPaused &&
       sopAuditRef.current &&
@@ -6905,7 +7064,8 @@ export default function App() {
       activeStation !== null ||
       pendingAppraisal !== null ||
       activeIncidentModalRef.current !== null ||
-      lifeLostModalRef.current !== null;
+      lifeLostModalRef.current !== null ||
+      roleBriefingRef.current !== null;
 
     // --- LIVE OFFICE INCIDENT & ESCALATION TICKER (100% PAUSE-SAFE!) ---
     if (!isPauseOrMapOpen) {
@@ -11365,6 +11525,98 @@ export default function App() {
                   </button>
                 </div>
               </div>
+
+              {/* Compact Role & Workshop Access Code Toggle */}
+              <div className="pt-1 border-t border-[#e5dac2] flex flex-col gap-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setRoleAccessOpen((o) => !o)}
+                    className="text-[10.5px] font-extrabold text-[#14365d] hover:text-[#14967f] flex items-center gap-1 transition-colors">
+                    <KeyRound className="w-3 h-3 text-[#14967f]" />
+                    <span>
+                      {verifiedAccess
+                        ? `Unlocked: ${verifiedAccess.mode === 'master' ? `All Roles (${verifiedAccess.cohortName})` : `Lv.${verifiedAccess.startLevel} ${verifiedAccess.roleLabel}`}`
+                        : 'Have a Role Access Code?'}
+                    </span>
+                  </button>
+                  {verifiedAccess && (
+                    <button
+                      type="button"
+                      onClick={handleClearAccessCode}
+                      className="text-[10px] font-bold text-rose-700 hover:underline">
+                      Clear
+                    </button>
+                  )}
+                </div>
+
+                {(roleAccessOpen || verifiedAccess) && (
+                  <div className="flex flex-col gap-1.5">
+                    {!verifiedAccess ? (
+                      <div className="flex items-center gap-1.5">
+                        <input
+                          type="text"
+                          value={accessCodeInput}
+                          onChange={(e) => {
+                            setAccessCodeInput(e.target.value.toUpperCase());
+                            if (accessCodeError) setAccessCodeError(null);
+                          }}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter') handleUnlockAccessCode();
+                          }}
+                          placeholder="Enter code (e.g. IMHR-MGR6)"
+                          className="flex-1 min-w-0 px-2.5 py-1 rounded-lg bg-[#f8fafc] text-[#102a36] placeholder-[#64748b] border border-[#94a3b8] text-[11px] font-bold uppercase focus:border-[#14967f] focus:outline-none"
+                        />
+                        <button
+                          type="button"
+                          disabled={accessCodeBusy}
+                          onClick={handleUnlockAccessCode}
+                          className="px-3 py-1 rounded-lg bg-[#14365d] hover:bg-[#1c4b80] text-[#fcd34d] font-extrabold text-[11px] shrink-0 disabled:opacity-50">
+                          {accessCodeBusy ? '...' : 'Unlock'}
+                        </button>
+                      </div>
+                    ) : verifiedAccess.mode === 'master' ? (
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[10px] font-extrabold text-emerald-800">
+                          ✓ Starting Role:
+                        </span>
+                        <select
+                          value={selectedStartLevel}
+                          onChange={(e) =>
+                            setSelectedStartLevel(Number(e.target.value))
+                          }
+                          className="flex-1 max-w-[230px] px-2 py-1 rounded-lg bg-[#f8fafc] border border-[#14967f] text-[#102a36] text-[11px] font-extrabold focus:outline-none">
+                          {Array.from({length: TOTAL_LEVELS}, (_, i) => i + 1).map(
+                            (lvl) => {
+                              const cfg = getLevelConfig(lvl);
+                              return (
+                                <option key={lvl} value={lvl}>
+                                  Lv.{lvl} — {cfg.rankTitle}
+                                </option>
+                              );
+                            },
+                          )}
+                        </select>
+                      </div>
+                    ) : (
+                      <div className="px-2 py-1 rounded-lg bg-emerald-50 border border-emerald-400 text-[10.5px] font-extrabold text-emerald-900 flex items-center justify-between">
+                        <span>
+                          ✓ Direct Entry: Lv.{verifiedAccess.startLevel}{' '}
+                          {getLevelConfig(verifiedAccess.startLevel).rankTitle}
+                        </span>
+                        <span className="text-[9.5px] text-emerald-700">
+                          {verifiedAccess.cohortName}
+                        </span>
+                      </div>
+                    )}
+                    {accessCodeError && (
+                      <div className="text-[10px] font-bold text-rose-700 bg-rose-50 border border-rose-300 rounded px-2 py-0.5">
+                        {accessCodeError}
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
             </div>
 
             <div className="w-full grid grid-cols-1 [@media(max-height:450px)]:grid-cols-2 gap-1.5">
@@ -11406,7 +11658,16 @@ export default function App() {
                 data-testid="start-button"
                 className="w-full min-h-[42px] px-4 py-2 rounded-xl bg-[#14967f] hover:bg-[#0f7d6a] text-white font-extrabold text-sm sm:text-base shadow-lg transition-colors flex items-center justify-center gap-2">
                 <Play className="w-4 h-4 fill-current" />
-                <span>{savedCareer ? 'START NEW CAREER' : 'START HR CAREER'}</span>
+                <span>
+                  {verifiedAccess &&
+                  (verifiedAccess.mode === 'role'
+                    ? verifiedAccess.startLevel > 1
+                    : selectedStartLevel > 1)
+                    ? `START AS ${getLevelConfig(verifiedAccess.mode === 'master' ? selectedStartLevel : verifiedAccess.startLevel).rankTitle.toUpperCase()}`
+                    : savedCareer
+                      ? 'START NEW CAREER'
+                      : 'START HR CAREER'}
+                </span>
               </button>
               <div className="w-full grid grid-cols-2 gap-1.5">
                 <button
@@ -12361,6 +12622,49 @@ export default function App() {
       )}
 
       {/* =================================================================== */}
+      {/* ROLE BRIEFING MODAL (DIRECT-ENTRY ACCESS CODE ONBOARDING CARD)      */}
+      {/* =================================================================== */}
+      {roleBriefing && gameState.status === 'PLAYING' && (
+        <MenuOverlay
+          tone="neutral"
+          zIndex={58}
+          backdropClassName="bg-[#06151c]/88 backdrop-blur-sm">
+          <div className="w-[95vw] sm:w-full max-w-md flex flex-col items-center text-center bg-[#fdfaf2] text-[#12222c] border-4 border-[#14365d] rounded-2xl p-4 sm:p-5 gap-3 shadow-2xl">
+            <ImhrLogo size="sm" showText={true} variant="light" />
+            <span className="px-3 py-0.5 rounded-full bg-[#14365d] text-[#fcd34d] text-[10.5px] font-black uppercase tracking-wider">
+              Direct Role Entry • {roleBriefing.cohortName}
+            </span>
+            <h2
+              className="text-xl sm:text-2xl font-black text-[#102a36] leading-tight"
+              style={{fontFamily: THEME.displayFont}}>
+              Welcome, {roleBriefing.rankTitle}!
+            </h2>
+            <p className="text-xs sm:text-sm text-[#4c6270] font-medium">
+              You are stepping directly into{' '}
+              <strong className="text-[#14365d]">
+                Lv.{roleBriefing.level} {roleBriefing.rankTitle}
+              </strong>{' '}
+              with <strong className="text-emerald-700">{roleBriefing.ctc.toFixed(1)} LPA</strong>{' '}
+              compensation and matching wardrobe. Your score starts at{' '}
+              <strong>0</strong> and ranks on the{' '}
+              <strong>Role &amp; Batch Challenges</strong> leaderboard.
+            </p>
+            <button
+              type="button"
+              autoFocus
+              onClick={() => {
+                gameAudio.playConfirmSelect();
+                setRoleBriefing(null);
+              }}
+              className="w-full min-h-[46px] px-4 py-2.5 rounded-xl bg-[#14967f] hover:bg-[#0f7d6a] text-white font-extrabold text-sm sm:text-base shadow-lg flex items-center justify-center gap-2">
+              <Play className="w-4 h-4 fill-current" />
+              <span>Begin Assignment</span>
+            </button>
+          </div>
+        </MenuOverlay>
+      )}
+
+      {/* =================================================================== */}
       {/* IMHR ACADEMY GLOBAL LEADERBOARD MODAL (TOP 10 + EXACT USER RANK!)   */}
       {/* =================================================================== */}
       <LeaderboardModal
@@ -12368,6 +12672,7 @@ export default function App() {
         loading={leaderboardLoading}
         data={leaderboardData}
         currentPlayerId={initialPlayerProfile.playerId}
+        initialTab={runStartLevelRef.current > 1 ? 'role' : 'career'}
         onRefresh={refreshLeaderboardModal}
         onClose={() => setIsLeaderboardOpen(false)}
       />

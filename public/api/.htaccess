@@ -1,5 +1,5 @@
-# Protect SQLite database files from direct web downloads
-<FilesMatch "\.(sqlite|sqlite3|db)$">
+# Protect SQLite database files and internal config/helper scripts
+<FilesMatch "(\.(sqlite|sqlite3|db)$|^_db\.php$|^config\.php$)">
   <IfModule mod_authz_core.c>
     Require all denied
   </IfModule>

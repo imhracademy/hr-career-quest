@@ -10,6 +10,8 @@ export interface SavedCareerSnapshot {
   levelStartCtc: number;
   difficulty: 'easy' | 'hard';
   careerMode: 'standard' | 'fast_track';
+  startLevel?: number;
+  cohortName?: string;
   lives: number;
   kpis: {happiness: number; budget: number; trust: number};
   currentRoom: string;
